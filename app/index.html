@@ -1,0 +1,1463 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Motosiklet Radyo TV</title>
+<meta name="description" content="Motosiklet festival takvimi, haberler, videolar, fotoğraflar ve Deniz ÖZEK ile Motosiklet Radyo.">
+<meta name="theme-color" content="#E30613">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Moto Radyo TV">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   MOTOSİKLET RADYO TV — tek dosya arayüz
+   Renkler logodan: kırmızı #E30613 + siyah. Açık / koyu tema.
+   ===================================================================== */
+:root{
+  --red:#D90416; --red-strong:#E30613; --red-text:#C20014; --red-soft:#FDE8EA;
+  --bg:#F6F5F2; --surface:#FFFFFF; --surface2:#EFEDE9; --border:#E3E0DB;
+  --text:#141414; --muted:#5F5C58; --dim:#8A8781; --nav:#FFFFFF;
+  --shadow:0 6px 24px rgba(20,20,20,.08);
+  --on-red:#FFFFFF;
+  --radius:20px;
+}
+html[data-theme="dark"]{
+  --red:#E30613; --red-strong:#FF1A2B; --red-text:#FF5563; --red-soft:#2A1416;
+  --bg:#0E0F12; --surface:#17191D; --surface2:#1F2228; --border:#2A2D33;
+  --text:#F4F1EC; --muted:#A9A6A0; --dim:#7D7B77; --nav:#131418;
+  --shadow:0 6px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{overflow:hidden}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+img{display:block;max-width:100%}
+a{color:var(--red-text)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg.i{width:22px;height:22px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{fill:currentColor;stroke:none}
+
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+
+/* ---------- Üst çubuk ---------- */
+.topbar{flex-shrink:0;height:64px;padding:0 12px 0 16px;display:flex;align-items:center;justify-content:space-between;background:var(--bg)}
+.logo-btn{border:0;background:none;padding:4px 0;display:flex;align-items:center;min-height:48px}
+.logo-btn img{height:48px;width:auto}
+.logo-dark{display:none!important}
+html[data-theme="dark"] .logo-light{display:none!important}
+html[data-theme="dark"] .logo-dark{display:block!important}
+.icon-btn{width:44px;height:44px;border-radius:22px;border:1px solid var(--border);background:var(--surface);color:var(--text);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.icon-btn.plain{border:0;background:transparent}
+
+/* ---------- Sayfalar ---------- */
+#view{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.page{display:none;padding:4px 16px 28px;animation:fade .25s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page-title{margin:6px 0 4px;font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.page-sub{margin:0 0 16px;color:var(--muted);font-size:14px}
+.sec{margin-top:26px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-head h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.3px}
+.link-btn{border:0;background:none;color:var(--red-text);font-weight:600;font-size:14px;padding:10px 0 10px 12px;min-height:44px}
+.empty{padding:22px 16px;border:1.5px dashed var(--border);border-radius:16px;color:var(--muted);font-size:14px;text-align:center}
+.hscroll{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.hscroll>*{scroll-snap-align:start}
+
+/* ---------- Canlı / radyo kartı (logodaki kırmızı-siyah şerit) ---------- */
+.hero{position:relative;border-radius:26px;padding:20px;color:#fff;overflow:hidden;
+  background:linear-gradient(105deg,#E30613 0%,#B3040F 42%,#3A0A0D 72%,#0B0B0B 100%);box-shadow:var(--shadow)}
+.hero .ring{position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:28px solid rgba(255,255,255,.07)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;letter-spacing:1.2px}
+.badge.live{background:#fff;color:#C20014}
+.badge.live i{width:7px;height:7px;border-radius:50%;background:#E30613;animation:pulse 1.2s infinite}
+.badge.off{background:rgba(255,255,255,.16);color:#fff}
+@keyframes pulse{50%{opacity:.25}}
+.hero h1{margin:14px 0 2px;font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.4px}
+.hero p{margin:0;font-size:14px;opacity:.9}
+.hero .presenter{display:block;margin:14px 0 -12px;font-size:13px;font-weight:600;letter-spacing:.4px;opacity:.92}
+.live-info .presenter{display:block;margin:12px 0 -8px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.4px}
+.top-actions{display:flex;gap:8px}
+.contact-row{width:100%;display:flex;align-items:center;gap:14px;padding:14px;margin-bottom:10px;border-radius:18px;background:var(--surface);border:1px solid var(--border);text-align:left;color:var(--text)}
+.contact-row .ci{width:44px;height:44px;border-radius:14px;background:var(--red-soft);color:var(--red-text);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.contact-row b{display:block;font-size:15px}
+.contact-row span.small{display:block}
+.hero-actions{display:flex;gap:10px;margin-top:18px}
+.hbtn{flex:1;height:50px;border-radius:15px;border:0;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.hbtn.white{background:#fff;color:#111}
+.hbtn.glass{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+.eq{display:inline-flex;gap:3px;align-items:flex-end;height:16px}
+.eq b{width:3px;background:currentColor;border-radius:2px;animation:eq 1s infinite ease-in-out}
+.eq b:nth-child(2){animation-delay:.2s}.eq b:nth-child(3){animation-delay:.4s}.eq b:nth-child(4){animation-delay:.1s}
+@keyframes eq{0%,100%{height:4px}50%{height:16px}}
+
+/* ---------- Festival ---------- */
+.fest-mini{min-width:250px;display:flex;gap:12px;align-items:center;padding:12px;border-radius:18px;background:var(--surface);border:1px solid var(--border);text-align:left}
+.datebox{width:58px;height:64px;flex-shrink:0;border-radius:14px;background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.datebox b{font-size:24px;font-weight:800;color:var(--red-text)}
+.datebox span{font-size:11px;font-weight:700;color:var(--muted);margin-top:4px;letter-spacing:.8px}
+.datebox.hot{background:var(--red)}.datebox.hot b,.datebox.hot span{color:#fff}
+.fest-card{width:100%;display:flex;gap:14px;padding:14px;border-radius:20px;background:var(--surface);border:1px solid var(--border);text-align:left;margin-bottom:12px}
+.fest-card .t{font-size:16px;font-weight:700;line-height:1.25}
+.meta{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;margin-top:4px}
+.meta svg{width:15px;height:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{padding:4px 9px;border-radius:8px;background:var(--surface2);font-size:12px;font-weight:600;color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 16px;padding:0 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--border);background:var(--surface);font-weight:600;font-size:14px;color:var(--text)}
+.chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.seg{display:flex;padding:4px;border-radius:16px;background:var(--surface2);margin-bottom:16px}
+.seg button{flex:1;height:42px;border:0;border-radius:12px;background:transparent;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+
+/* ---------- Haber ---------- */
+.news-row{width:100%;display:flex;gap:14px;align-items:center;padding:10px 0;border:0;border-bottom:1px solid var(--border);background:none;text-align:left}
+.news-row:last-child{border-bottom:0}
+.news-row .th{width:96px;height:76px;border-radius:14px;flex-shrink:0;background:var(--surface2) center/cover no-repeat}
+.cat{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--red-text);text-transform:uppercase}
+.news-row .t{font-size:15px;font-weight:600;line-height:1.3;margin:3px 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.small{font-size:12px;color:var(--muted)}
+.feature{width:100%;border:0;padding:0;background:none;text-align:left;margin-bottom:8px}
+.feature .im{height:210px;border-radius:22px;background:var(--surface2) center/cover no-repeat;position:relative}
+.feature .im .badge{position:absolute;top:14px;left:14px;background:var(--red);color:#fff}
+.feature h3{margin:12px 0 4px;font-size:21px;line-height:1.2;font-weight:700;letter-spacing:-.3px}
+
+/* ---------- Video / foto ---------- */
+.vcard{width:100%;border:0;padding:0;background:none;text-align:left;margin-bottom:18px}
+.vthumb{position:relative;aspect-ratio:16/9;border-radius:18px;background:#1b1c20 center/cover no-repeat;display:flex;align-items:center;justify-content:center}
+.vthumb .pb{width:56px;height:56px;border-radius:28px;background:rgba(255,255,255,.95);color:#111;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.vcard .t{font-size:15px;font-weight:600;margin-top:10px}
+.vmini{min-width:220px;width:220px}
+.vmini .vthumb{border-radius:16px}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pgrid button{aspect-ratio:1;border:0;border-radius:12px;background:var(--surface2) center/cover no-repeat;padding:0}
+
+/* ---------- Canlı sayfası ---------- */
+.disc-wrap{display:flex;justify-content:center;margin:18px 0 22px}
+.disc{width:240px;height:240px;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--surface) 0 36%,var(--surface2) 36.5% 100%);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.disc img{width:150px}
+.disc.spin{animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.live-info{text-align:center}
+.live-info h2{margin:10px 0 2px;font-size:26px;font-weight:800;letter-spacing:-.4px;line-height:1.15}
+.badge.red{background:var(--red);color:#fff}
+.badge.grey{background:var(--surface2);color:var(--muted)}
+.player-row{display:flex;align-items:center;gap:16px;margin-top:22px}
+.big-play{width:76px;height:76px;flex-shrink:0;border:0;border-radius:38px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(227,6,19,.35)}
+.big-play svg{width:32px;height:32px}
+.vol{flex:1;display:flex;align-items:center;gap:10px;color:var(--muted)}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+.video-box{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:14px;text-align:center;padding:0}
+.video-box iframe,.video-box video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.msg-box{margin-top:28px;padding:16px;border-radius:20px;background:var(--surface);border:1px solid var(--border)}
+.msg-box h3{margin:0 0 10px;font-size:16px}
+.row{display:flex;gap:10px}
+.row>.field,.row>.inp{min-width:0}
+.inp[type=date]{min-width:0;-webkit-appearance:none;appearance:none}
+
+/* ---------- Formlar ---------- */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:13px;font-weight:600;color:var(--muted)}
+.inp{width:100%;min-height:50px;padding:12px 14px;border-radius:14px;border:1px solid var(--border);background:var(--surface);font-size:16px;color:var(--text);outline:none}
+.inp:focus{border-color:var(--red)}
+textarea.inp{min-height:150px;resize:vertical;line-height:1.5}
+.inp[type=date]{color-scheme:light}
+html[data-theme="dark"] .inp[type=date]{color-scheme:dark}
+.btn{height:52px;padding:0 18px;border-radius:16px;border:1px solid var(--border);background:var(--surface);font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--text)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.dark{background:var(--text);border-color:var(--text);color:var(--bg)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5}
+.help{font-size:12.5px;color:var(--muted);line-height:1.5;margin:-4px 0 14px}
+.upload{width:100%;min-height:120px;border:2px dashed var(--border);border-radius:18px;background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-weight:600;font-size:14px;padding:10px;background-size:cover;background-position:center;position:relative}
+.upload.has{border-style:solid;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.thumbs div{aspect-ratio:1;border-radius:10px;background:var(--surface2) center/cover}
+
+/* ---------- Alt menü ---------- */
+.miniplayer{flex-shrink:0;display:none;align-items:center;gap:12px;margin:0 10px 8px;padding:8px 8px 8px 10px;border-radius:18px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow)}
+.miniplayer.show{display:flex}
+.miniplayer .mp-logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(120deg,#E30613,#111);color:#fff;display:flex;align-items:center;justify-content:center}
+.miniplayer .mp-t{flex:1;min-width:0;border:0;background:none;text-align:left;padding:0}
+.miniplayer .mp-t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.miniplayer .mp-t span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-btn{width:44px;height:44px;border-radius:22px;border:0;background:var(--text);color:var(--bg);display:flex;align-items:center;justify-content:center}
+.tabbar{flex-shrink:0;display:flex;background:var(--nav);border-top:1px solid var(--border);padding:4px 4px 6px}
+.tab{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 4px;min-height:56px;color:var(--dim);font-size:11px;font-weight:600}
+.tab.on{color:var(--red-text)}
+.tab.center .ctr{width:56px;height:56px;margin-top:-22px;border-radius:28px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;border:5px solid var(--nav);box-shadow:0 6px 16px rgba(227,6,19,.35)}
+.tab.center.on{color:var(--red-text)}
+
+/* ---------- Alt pencere (sheet), görüntüleyici, toast ---------- */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.backdrop.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92%;overflow-y:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 18px 28px;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.sheet.show{transform:none}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--border);margin:0 auto 10px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.sheet-head h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.3px}
+.sheet .cover{border-radius:20px;background:var(--surface2) center/cover no-repeat;aspect-ratio:16/10;margin-bottom:14px}
+.prose{font-size:16px;line-height:1.65}
+.prose p{margin:0 0 12px}
+.viewer{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column}
+.viewer.show{display:flex}
+.viewer .vtop{display:flex;justify-content:space-between;align-items:center;padding:12px;color:#fff}
+.viewer .vimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+.viewer .vimg img{max-height:100%;max-width:100%;object-fit:contain}
+.viewer .vcap{color:#ddd;padding:12px 18px 22px;font-size:14px;text-align:center}
+.viewer .icon-btn{background:rgba(255,255,255,.12);border:0;color:#fff}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);z-index:80;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:86%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+/* ---------- Yönetici paneli ---------- */
+#admin{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column}
+#admin.show{display:flex}
+.adm-top{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.adm-badge{display:inline-block;padding:4px 8px;border-radius:6px;background:var(--text);color:var(--bg);font-size:10px;font-weight:800;letter-spacing:2px}
+.adm-body{flex:1;overflow-y:auto;padding:0 16px 40px}
+.panel{padding:16px;border-radius:22px;background:var(--surface);border:1px solid var(--border);margin-bottom:14px}
+.panel h3{margin:0 0 4px;font-size:17px;font-weight:700}
+.panel.live-on{border:2px solid var(--red)}
+.qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.qbtn{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:14px;border-radius:20px;background:var(--surface);border:1px solid var(--border);text-align:left}
+.qbtn .qi{width:42px;height:42px;border-radius:13px;background:var(--red-soft);color:var(--red-text);display:flex;align-items:center;justify-content:center}
+.qbtn b{font-size:15px}
+.item{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)}
+.item:last-child{border-bottom:0}
+.item .th{width:52px;height:52px;border-radius:12px;background:var(--surface2) center/cover;flex-shrink:0}
+.item .tx{flex:1;min-width:0}
+.item .tx b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer{font-variant-numeric:tabular-nums}
+
+/* ---------- Bilgisayar: tam sayfa, solda menü ---------- */
+@media (min-width:900px){
+  #app{display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:76px minmax(0,1fr) auto;grid-template-areas:"top top" "nav main" "nav mini";height:100vh}
+  .topbar{grid-area:top;height:76px;padding:0 32px;border-bottom:1px solid var(--border);background:var(--nav)}
+  .logo-btn img{height:52px}
+  .tabbar{grid-area:nav;flex-direction:column;justify-content:flex-start;gap:4px;padding:20px 14px;border-top:0;border-right:1px solid var(--border)}
+  .tab{flex:0 0 auto;flex-direction:row;justify-content:flex-start;gap:14px;padding:12px 16px;min-height:50px;border-radius:14px;font-size:15px}
+  .tab:hover{background:var(--surface2)}
+  .tab.on{background:var(--red-soft)}
+  .tab.center .ctr{width:34px;height:34px;margin:-6px 0;border:0;box-shadow:none}
+  .tab.center .ctr svg{width:20px!important;height:20px!important}
+  #view{grid-area:main}
+  .miniplayer{grid-area:mini;margin:0 32px 18px;max-width:1100px}
+  .page{max-width:1120px;margin:0 auto;padding:28px 40px 60px}
+  .page-title{font-size:40px}
+  .page-sub{font-size:15px}
+  .hero{padding:32px 36px}
+  .hero h1{font-size:40px}
+  .hero-actions{max-width:460px}
+  .hscroll{margin:0;padding:2px 0 8px;flex-wrap:wrap}
+  .fest-mini{min-width:0;flex:1 1 300px;max-width:360px}
+  .vmini{flex:0 0 260px}
+  .pgrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .vlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+  .vlist .vcard{margin:0}
+  .feature .im{height:380px}
+  .feature h3{font-size:28px}
+  #p-live,#p-news .news-list{max-width:820px}
+  #p-live{margin:0 auto}
+  .disc{width:300px;height:300px}.disc img{width:190px}
+  /* Festival tablosu geniş ekranda */
+  .cal-head{padding:22px 24px 26px}
+  .cal-sub{font-size:14px;padding:6px 14px}
+  .cal-brand{justify-content:center;gap:60px}
+  .cal-brand img{height:110px;max-width:420px}
+  .cal-year{font-size:56px}
+  .cal-row{grid-template-columns:150px minmax(0,1.5fr) minmax(0,1.15fr) minmax(0,.9fr)}
+  .cal-row>div{padding:12px 14px;font-size:15px}
+  .cal-th>div{font-size:13px}
+  .iptal{font-size:12px}
+  .cal-foot{font-size:13px;padding:12px 16px}
+  .cal-actions{max-width:520px}
+  .cal-body .cal-row:hover{filter:brightness(.97)}
+  /* Alt pencereler ortada açılır */
+  .sheet{left:50%;right:auto;top:50%;bottom:auto;width:min(680px,92vw);max-height:86vh;border-radius:24px;padding:22px 28px 30px;opacity:0;pointer-events:none;transform:translate(-50%,-46%);transition:opacity .2s,transform .25s}
+  .sheet.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+  .grab{display:none}
+  .adm-top,.adm-body{width:100%;max-width:780px;margin:0 auto}
+  .toast{bottom:40px}
+  button:not(:disabled),a{cursor:pointer}
+}
+/* iPhone çentik ve alt çubuk boşlukları (web) */
+@media (max-width:899px){@supports (padding:env(safe-area-inset-top)){
+  html:not(.in-app) .topbar{padding-top:env(safe-area-inset-top);height:calc(64px + env(safe-area-inset-top))}
+  html:not(.in-app) .tabbar{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+}}
+
+/* ---------- Festival takvimi tablosu (Excel görünümü) ---------- */
+.cal{border-radius:18px;overflow:hidden;background:#fff;color:#141414;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,.12)}
+.cal-head{background:#0E0F12;padding:12px 10px 14px;text-align:center}
+.cal-sub{display:inline-block;background:#E30613;color:#fff;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:6px}
+.cal-brand{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px}
+.cal-brand img{height:58px;width:auto;min-width:0;max-width:62%;object-fit:contain}
+.cal-year{font-size:26px;font-weight:800;color:#fff;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.cal-row{display:grid;grid-template-columns:64px minmax(0,1.45fr) minmax(0,1.1fr) minmax(0,.9fr);width:100%;border:0;padding:0;margin:0;background:#fff;text-align:left;font-family:inherit;color:#141414;border-radius:0}
+.cal-row>div{padding:8px 6px;font-size:11.5px;line-height:1.3;border-right:1px solid #E3E0DB;border-bottom:1px solid #E3E0DB;overflow-wrap:break-word;word-break:normal;hyphens:none;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.cal-row>div:last-child{border-right:0}
+.cal-body{position:relative}
+.cal-body .cal-row:nth-child(even){background:#F7F6F3}
+.cal-wm{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.cal-wm::before{content:'';position:absolute;inset:-60%;background-image:url('logo-light.png');background-size:120px auto;background-repeat:space;background-position:center;opacity:.075;transform:rotate(-24deg)}
+.cal-body .cal-row>div{position:relative;z-index:2}
+.cal-body .cal-row{position:relative}
+.cal-th>div{background:#E30613;color:#fff;font-weight:700;font-size:10.5px;letter-spacing:.6px;border-color:#B8000F}
+.c-date{font-weight:700}
+.cal-body .cal-row.cx{background:#FFD3D8}
+.cal-row.cx>div{color:#7A0010;border-color:#F2A3AB}
+.iptal{display:inline-block;padding:2px 7px;border-radius:5px;background:#E30613;color:#fff;font-size:10px;font-weight:800;letter-spacing:1.2px;transform:rotate(-5deg);box-shadow:0 2px 6px rgba(227,6,19,.45);line-height:1.5}
+.cal-empty{padding:26px 14px;text-align:center;color:#5F5C58;font-size:13px}
+.cal-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:8px 10px;font-size:10.5px;color:#5F5C58;background:#fff;border-top:1px solid #E3E0DB}
+.cal-actions{display:grid;grid-template-columns:1fr 1fr 52px;gap:10px;margin-top:14px}
+.cal-actions .btn{padding:0 10px}
+.fest-mini .iptal{margin-top:4px}
+.adm-cal-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 10px;padding:10px;border-radius:14px;margin-bottom:8px;border:1px solid var(--border)}
+.adm-cal-row .acts{flex-basis:100%;display:flex;justify-content:flex-end;align-items:center;gap:4px}
+.adm-cal-row.cx{background:var(--red-soft);border-color:var(--red)}
+.adm-cal-row.past{opacity:.55}
+.adm-cal-row .d{width:58px;flex-shrink:0;font-size:12px;font-weight:700;line-height:1.25}
+.adm-cal-row .tx{flex:1;min-width:0}
+.adm-cal-row .tx b{display:block;font-size:14px;line-height:1.3}
+.adm-cal-row .tx .small{display:block;margin-top:2px}
+.mini-btn{height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-weight:700;flex-shrink:0}
+.mini-btn.red{background:var(--red);border-color:var(--red);color:#fff}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <button class="logo-btn" id="logoBtn" aria-label="Motosiklet Radyo TV">
+      <img class="logo-light" src="logo-light.png" alt="Motosiklet Radyo TV">
+      <img class="logo-dark" src="logo-dark.png" alt="Motosiklet Radyo TV">
+    </button>
+    <div class="top-actions">
+      <button class="icon-btn" id="contactBtn" aria-label="İletişim"></button>
+      <button class="icon-btn" id="settingsBtn" aria-label="Tema ve ayarlar"></button>
+    </div>
+  </header>
+
+  <main id="view">
+    <section class="page active" id="p-home"></section>
+    <section class="page" id="p-fest"></section>
+    <section class="page" id="p-live"></section>
+    <section class="page" id="p-news"></section>
+    <section class="page" id="p-gallery"></section>
+  </main>
+
+  <div class="miniplayer" id="mini">
+    <div class="mp-logo" id="mpIcon"></div>
+    <button class="mp-t" id="mpOpen"><b id="mpTitle">Motosiklet Radyo</b><span id="mpSub"></span></button>
+    <button class="mp-btn" id="mpBtn" aria-label="Oynat"></button>
+  </div>
+
+  <nav class="tabbar" id="tabbar" aria-label="Ana menü"></nav>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="viewer" id="viewer"></div>
+<div id="admin"></div>
+<div class="toast" id="toast"></div>
+<audio id="webAudio" preload="none"></audio>
+
+<script>
+/* =====================================================================
+   1) AYARLAR — Firebase bilgilerini buraya yapıştır.
+      apiKey boş kalırsa uygulama DEMO modunda çalışır: veriler sadece
+      bu telefonda saklanır, yönetici şifresi "demo" olur.
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyByvEl_V_gcMCdUjRMpSpoXBbH7HkvW-Ek",
+  authDomain: "motosiklet-radyo-tv.firebaseapp.com",
+  databaseURL: "https://motosiklet-radyo-tv-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "motosiklet-radyo-tv",
+  storageBucket: "motosiklet-radyo-tv.firebasestorage.app",
+  messagingSenderId: "270173237669",
+  appId: "1:270173237669:web:40c56fe9e93f1cc639f84c",
+  measurementId: "G-G3Z6N5895L"
+};
+const DEMO = !FIREBASE_CONFIG.apiKey;
+const FB_VER = "10.12.2";
+
+/* Radyo adı ve sunucu — ekranda "Deniz ÖZEK ile / Motosiklet Radyo" */
+const RADIO_NAME = 'Motosiklet Radyo';
+const PRESENTER = 'Deniz ÖZEK ile';
+const CONTACT = { name:'Deniz Özek', email:'denizozek@gmail.com', phone:'+90 507 429 71 81', tel:'+905074297181', instagram:'motosikletradyotvofficial' };
+
+/* =====================================================================
+   2) YARDIMCILAR
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const AND = window.Android || null;
+if(AND) document.documentElement.classList.add('in-app');
+const AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const AY_KISA = ['OCA','ŞUB','MAR','NİS','MAY','HAZ','TEM','AĞU','EYL','EKİ','KAS','ARA'];
+
+function esc(s){return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function cssUrl(u){return u ? `background-image:url('${String(u).replace(/'/g,'%27')}')` : '';}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function parseDate(s){ if(!s) return null; const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtDate(s){const d=parseDate(s); return d? d.getDate()+' '+AYLAR[d.getMonth()]+' '+d.getFullYear():'';}
+function fmtRange(a,b){
+  const x=parseDate(a), y=parseDate(b);
+  if(!x) return ''; if(!y||a===b) return fmtDate(a);
+  if(x.getMonth()===y.getMonth()&&x.getFullYear()===y.getFullYear()) return x.getDate()+'–'+y.getDate()+' '+AYLAR[y.getMonth()]+' '+y.getFullYear();
+  return x.getDate()+' '+AYLAR[x.getMonth()]+' – '+y.getDate()+' '+AYLAR[y.getMonth()]+' '+y.getFullYear();
+}
+function dayCount(a,b){const x=parseDate(a),y=parseDate(b||a); return x&&y? Math.round((y-x)/864e5)+1:1;}
+function ago(ts){
+  const s=Math.floor((Date.now()-ts)/1000);
+  if(s<60) return 'Az önce'; if(s<3600) return Math.floor(s/60)+' dk önce';
+  if(s<86400) return Math.floor(s/3600)+' saat önce'; if(s<172800) return 'Dün';
+  if(s<604800) return Math.floor(s/86400)+' gün önce';
+  const d=new Date(ts); return d.getDate()+' '+AYLAR[d.getMonth()]+' '+d.getFullYear();
+}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600);}
+function vib(ms=12){try{AND&&AND.vibrate(ms);}catch(e){}}
+function openExt(url){ if(AND) AND.openExternal(url); else window.open(url,'_blank'); }
+function share(text){ if(AND) AND.share(text); else if(navigator.share) navigator.share({text}).catch(()=>{}); else {navigator.clipboard&&navigator.clipboard.writeText(text);toast('Panoya kopyalandı');} }
+function paragraphs(t){return esc(t).split(/\n{2,}/).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join('');}
+
+/* YouTube / video linki çözümleme */
+function ytId(url){
+  if(!url) return null;
+  const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|live\/|shorts\/|v\/))([A-Za-z0-9_-]{11})/);
+  return m? m[1] : null;
+}
+function ytChannel(url){const m=url&&url.match(/youtube\.com\/channel\/(UC[A-Za-z0-9_-]{20,})/);return m?m[1]:null;}
+function videoThumb(v){ if(v.thumb) return v.thumb; const id=ytId(v.url); return id? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : ''; }
+/* Desteklenen video / canlı yayın linkleri:
+   YouTube, Facebook, Twitch, Kick, Vimeo, doğrudan .mp4/.webm ve .m3u8 (HLS) */
+function videoSource(url){
+  url=(url||'').trim();
+  if(ytId(url)||ytChannel(url)) return 'YouTube';
+  if(/facebook\.com|fb\.watch/i.test(url)) return 'Facebook';
+  if(/twitch\.tv\//i.test(url)) return 'Twitch';
+  if(/kick\.com\//i.test(url)) return 'Kick';
+  if(/vimeo\.com\//i.test(url)) return 'Vimeo';
+  if(/\.m3u8(\?|$)/i.test(url)) return 'HLS';
+  if(/\.(mp4|webm)(\?|$)/i.test(url)) return 'MP4';
+  return '';
+}
+function videoEmbed(url, autoplay=true){
+  url=(url||'').trim();
+  const id=ytId(url), ch=ytChannel(url);
+  const ap = autoplay? '1':'0';
+  const IF = (src,title)=>`<iframe src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${title}"></iframe>`;
+  if(id) return IF(`https://www.youtube.com/embed/${id}?autoplay=${ap}&playsinline=1&rel=0&modestbranding=1`,'Video');
+  if(ch) return IF(`https://www.youtube.com/embed/live_stream?channel=${ch}&autoplay=${ap}&playsinline=1`,'Canlı yayın');
+  if(/facebook\.com|fb\.watch/i.test(url))
+    return IF(`https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=${autoplay}&width=720`,'Facebook video');
+  let m=url.match(/twitch\.tv\/videos\/(\d+)/i);
+  const parent=location.hostname||'appassets.androidplatform.net';
+  if(m) return IF(`https://player.twitch.tv/?video=v${m[1]}&parent=${parent}&autoplay=${autoplay}`,'Twitch video');
+  m=url.match(/twitch\.tv\/([A-Za-z0-9_]+)/i);
+  if(m) return IF(`https://player.twitch.tv/?channel=${m[1]}&parent=${parent}&autoplay=${autoplay}`,'Twitch canlı yayın');
+  m=url.match(/kick\.com\/([A-Za-z0-9_-]+)/i);
+  if(m) return IF(`https://player.kick.com/${m[1]}?autoplay=${autoplay}`,'Kick canlı yayın');
+  m=url.match(/vimeo\.com\/event\/(\d+)/i);
+  if(m) return IF(`https://vimeo.com/event/${m[1]}/embed?autoplay=${ap}`,'Vimeo canlı yayın');
+  m=url.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+  if(m) return IF(`https://player.vimeo.com/video/${m[1]}?autoplay=${ap}&playsinline=1`,'Vimeo video');
+  if(/\.m3u8(\?|$)/i.test(url)) return `<video data-hls="${esc(url)}" controls playsinline ${autoplay?'autoplay':''}></video>`;
+  if(/\.(mp4|webm)(\?|$)/i.test(url)) return `<video src="${esc(url)}" controls playsinline ${autoplay?'autoplay':''}></video>`;
+  return `<div style="padding:20px"><p style="margin:0 0 12px;color:#ccc">Bu video uygulama içinde açılamıyor.</p><button class="btn red" onclick="openExt(${esc(JSON.stringify(url))})">Tarayıcıda aç</button></div>`;
+}
+/* .m3u8 (HLS) yayınları için hls.js'i gerektiğinde yükle */
+let _hlsLoading=null;
+function mountHls(root){
+  const vids=[...(root||document).querySelectorAll('video[data-hls]')];
+  if(!vids.length) return;
+  vids.forEach(v=>{
+    const src=v.dataset.hls;
+    if(v.canPlayType('application/vnd.apple.mpegurl')){ v.src=src; return; }
+    _hlsLoading=_hlsLoading||new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+    _hlsLoading.then(()=>{
+      if(window.Hls && Hls.isSupported()){ const h=new Hls({lowLatencyMode:true}); h.loadSource(src); h.attachMedia(v); v._hls=h; }
+      else v.src=src;
+    }).catch(()=>{ v.src=src; });
+  });
+}
+
+/* Fotoğrafı küçült (Firestore belge sınırı 1 MB) */
+function compressImage(file, maxSide=1280, maxBytes=650000){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onerror=rej;
+    fr.onload=()=>{
+      const img=new Image();
+      img.onerror=rej;
+      img.onload=()=>{
+        let w=img.width,h=img.height; const sc=Math.min(1,maxSide/Math.max(w,h)); w=Math.round(w*sc);h=Math.round(h*sc);
+        const c=document.createElement('canvas');c.width=w;c.height=h;
+        const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+        let q=.82, out=c.toDataURL('image/jpeg',q);
+        while(out.length*0.75>maxBytes && q>.35){q-=.08;out=c.toDataURL('image/jpeg',q);}
+        res(out);
+      };
+      img.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+/* =====================================================================
+   3) SİMGELER
+   ===================================================================== */
+const P = {
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  news:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/>',
+  img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',
+  live:'<circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/>',
+  head:'<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',
+  video:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/>',
+  pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  next:'<path d="M9 5l7 7-7 7"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+  send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+  vol:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6"/>',
+  mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  upload:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+  msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  phone:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+  map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  ext:'<path d="M14 3h7v7M10 14L21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>',
+  cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  call:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  wa:'<path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/>'
+};
+const F = {
+  play:'<path d="M8 5l11 7-11 7z"/>',
+  pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
+};
+function ic(n, size){const s=size?` style="width:${size}px;height:${size}px"`:'';return P[n]?`<svg class="i" viewBox="0 0 24 24"${s}>${P[n]}</svg>`:`<svg class="i f" viewBox="0 0 24 24"${s}>${F[n]}</svg>`;}
+const spinner='<span class="eq"><b></b><b></b><b></b><b></b></span>';
+
+/* =====================================================================
+   4) VERİ KATMANI — Firebase (gerçek) ya da DEMO (bu telefonda)
+   Koleksiyonlar: news, festivals, videos, photos, photoFull, messages
+   Ayar belgeleri: config/live, config/radio
+   ===================================================================== */
+const LIMITS = {news:60, festivals:150, videos:80, photos:400, messages:200};
+const DB = (() => {
+  if (!DEMO) {
+    let fs;
+    return {
+      init(){ fs = firebase.firestore(); try{ fs.enablePersistence({synchronizeTabs:false}).catch(()=>{}); }catch(e){} },
+      watch(col, cb){
+        return fs.collection(col).orderBy('createdAt','desc').limit(LIMITS[col]||100)
+          .onSnapshot(s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))), e=>{console.warn(col,e); cb(null, e);});
+      },
+      watchDoc(path, cb){ return fs.doc(path).onSnapshot(d=>cb(d.exists? d.data():{}), e=>console.warn(path,e)); },
+      async get(col,id){ const d=await fs.collection(col).doc(id).get(); return d.exists? d.data():null; },
+      add(col, data){ data.createdAt=data.createdAt||Date.now(); return fs.collection(col).add(data).then(r=>r.id); },
+      set(col, id, data){ return fs.collection(col).doc(id).set(data); },
+      update(col, id, data){ return fs.collection(col).doc(id).update(data); },
+      remove(col, id){ return fs.collection(col).doc(id).delete(); },
+      setDoc(path, data){ return fs.doc(path).set(data,{merge:true}); }
+    };
+  }
+  // ---- DEMO: localStorage ----
+  const K='mrtv_demo_', L={};
+  const read=c=>{try{return JSON.parse(localStorage.getItem(K+c)||'[]');}catch(e){return [];}};
+  const write=(c,a)=>{try{localStorage.setItem(K+c,JSON.stringify(a));}catch(e){toast('Telefon hafızası doldu (demo)');}};
+  const emit=c=>{const a=read(c).sort((x,y)=>(y.createdAt||0)-(x.createdAt||0)); (L[c]||[]).forEach(f=>f(a));};
+  const readDoc=p=>{try{return JSON.parse(localStorage.getItem(K+p)||'{}');}catch(e){return {};}};
+  return {
+    init(){
+      if(localStorage.getItem(K+'seeded')) return;
+      localStorage.setItem(K+'seeded','1');
+      const now=Date.now(), dd=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);};
+      write('festivals',[
+        {id:uid(),title:'Örnek Festival — Ege',organizer:'Örnek Motosiklet Kulübü',city:'İzmir',place:'[Konum]',start:dd(12),end:dd(14),tags:['Konser','Kamp'],desc:'Bu bir örnek festivaldir. Yönetici panelinden silebilir veya düzenleyebilirsin.',createdAt:now-1},
+        {id:uid(),title:'Örnek Moto Buluşması',organizer:'Örnek Dernek',cancelled:true,city:'Muğla',place:'[Konum]',start:dd(30),end:dd(32),tags:['Sürüş turu'],desc:'Örnek açıklama.',createdAt:now-2},
+        {id:uid(),title:'Örnek Sezon Kapanışı',city:'Antalya',place:'[Konum]',start:dd(55),end:dd(56),tags:['Konser','Stand'],desc:'Örnek açıklama.',createdAt:now-3}
+      ]);
+      write('news',[
+        {id:uid(),title:'Örnek haber: Uygulamaya hoş geldiniz',category:'Duyuru',body:'Bu örnek bir haberdir.\n\nHaberleri yönetici panelinden ekleyebilir, düzenleyebilir ve silebilirsin.',createdAt:now-3600e3},
+        {id:uid(),title:'Örnek haber: Güvenli sürüş için 5 ipucu',category:'Güvenli Sürüş',body:'Örnek metin.',createdAt:now-26*3600e3}
+      ]);
+      write('videos',[{id:uid(),title:'Örnek video',url:'',desc:'Yönetici panelinden YouTube linki ekleyerek video paylaşabilirsin.',createdAt:now-5}]);
+      localStorage.setItem(K+'config/radio',JSON.stringify({name:'Motosiklet Radyo',streamUrl:''}));
+      localStorage.setItem(K+'config/live',JSON.stringify({isLive:false,mode:'audio',title:'',host:''}));
+    },
+    watch(col, cb){ (L[col]=L[col]||[]).push(cb); setTimeout(()=>emit(col)); return ()=>{L[col]=L[col].filter(f=>f!==cb);}; },
+    watchDoc(path, cb){ const k='doc:'+path; (L[k]=L[k]||[]).push(cb); setTimeout(()=>cb(readDoc(path))); return ()=>{}; },
+    async get(col,id){ const a=read(col); return a.find(x=>x.id===id)||null; },
+    async add(col, data){ const a=read(col); const id=uid(); a.push({id,...data,createdAt:data.createdAt||Date.now()}); write(col,a); emit(col); return id; },
+    async set(col, id, data){ const a=read(col).filter(x=>x.id!==id); a.push({id,...data}); write(col,a); emit(col); },
+    async update(col, id, data){ const a=read(col); const i=a.findIndex(x=>x.id===id); if(i>-1){a[i]={...a[i],...data}; write(col,a); emit(col);} },
+    async remove(col, id){ write(col, read(col).filter(x=>x.id!==id)); emit(col); },
+    async setDoc(path, data){ const d={...readDoc(path),...data}; localStorage.setItem(K+path,JSON.stringify(d)); (L['doc:'+path]||[]).forEach(f=>f(d)); }
+  };
+})();
+
+const Auth = (() => {
+  if (!DEMO) {
+    return {
+      user:null,
+      init(cb){ firebase.auth().onAuthStateChanged(u=>{this.user=u; cb(u);}); },
+      login(e,p){ return firebase.auth().signInWithEmailAndPassword(e,p); },
+      logout(){ return firebase.auth().signOut(); }
+    };
+  }
+  return {
+    user:null,
+    init(cb){ this.user = localStorage.getItem('mrtv_demo_admin')? {email:'demo'}:null; cb(this.user); this._cb=cb; },
+    login(e,p){ if(p!=='demo') return Promise.reject({code:'auth/wrong-password'}); localStorage.setItem('mrtv_demo_admin','1'); this.user={email:e||'demo'}; this._cb(this.user); return Promise.resolve(); },
+    logout(){ localStorage.removeItem('mrtv_demo_admin'); this.user=null; this._cb(null); return Promise.resolve(); }
+  };
+})();
+
+/* =====================================================================
+   5) DURUM
+   ===================================================================== */
+const S = {
+  tab:'home', news:[], festivals:[], videos:[], photos:[], messages:[],
+  live:{}, radio:{}, playing:false, buffering:false,
+  calYear:new Date().getFullYear(), newsCat:'Tümü', galTab:'video', album:'Tümü', liveMode:'audio',
+  loaded:{}
+};
+
+/* =====================================================================
+   6) TEMA (Sistem / Açık / Koyu)
+   ===================================================================== */
+const Theme = {
+  pref(){ try{return localStorage.getItem('mrtv_theme')||'system';}catch(e){return 'system';} },
+  sysDark(){ try{ if(AND) return AND.isSystemDark(); }catch(e){} return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches; },
+  apply(){
+    const p=this.pref(), dark = p==='dark' || (p==='system' && this.sysDark());
+    document.documentElement.dataset.theme = dark? 'dark':'light';
+    try{ AND && AND.setBars(dark? '#0E0F12':'#F6F5F2', dark); }catch(e){}
+    $('#settingsBtn').innerHTML = ic(dark? 'moon':'sun', 20);
+  },
+  set(p){ try{localStorage.setItem('mrtv_theme',p);}catch(e){} this.apply(); }
+};
+if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>Theme.apply());
+
+/* =====================================================================
+   7) RADYO OYNATICI
+   ===================================================================== */
+function radioName(){ const n=(S.radio.name||'').trim(); return (!n || n==='Moto Radyo')? RADIO_NAME : n; }
+const Player = {
+  title(){ return S.live.isLive && S.live.mode==='audio' ? (S.live.title||'Canlı yayın') : radioName(); },
+  sub(){ return S.live.isLive && S.live.mode==='audio' ? ((S.live.host||'Yayıncı')+' · Canlı') : PRESENTER; },
+  toggle(){ S.playing||S.buffering ? this.stop() : this.play(); },
+  play(){
+    const url=(S.radio.streamUrl||'').trim();
+    if(!url){ toast('Radyo yayın linki henüz eklenmedi'); return; }
+    vib();
+    stopVideoIfAny();
+    if(AND){ AND.radioPlay(url, this.title(), this.sub()); S.buffering=true; }
+    else { const a=$('#webAudio'); a.src=url; a.play().catch(()=>toast('Yayın açılamadı')); S.buffering=true; }
+    renderPlayState();
+  },
+  stop(){
+    vib();
+    if(AND) AND.radioStop(); else { const a=$('#webAudio'); a.pause(); a.removeAttribute('src'); a.load(); }
+    S.playing=false; S.buffering=false; renderPlayState();
+  },
+  volume(v){ if(AND) AND.radioSetVolume(v); else $('#webAudio').volume=v; }
+};
+(function(){ const a=$('#webAudio');
+  a.addEventListener('playing',()=>{S.playing=true;S.buffering=false;renderPlayState();});
+  a.addEventListener('waiting',()=>{S.buffering=true;renderPlayState();});
+  a.addEventListener('pause',()=>{S.playing=false;S.buffering=false;renderPlayState();});
+  a.addEventListener('error',()=>{ if(a.getAttribute('src')){S.playing=false;S.buffering=false;renderPlayState();toast('Yayına bağlanılamadı');} });
+})();
+
+/* Native taraftan çağrılanlar */
+window.App = {
+  onRadioState(playing, buffering){ S.playing=!!playing; S.buffering=!!buffering && !playing; renderPlayState(); },
+  onRadioError(msg){ S.playing=false; S.buffering=false; renderPlayState(); toast(msg); },
+  onSystemTheme(){ Theme.apply(); },
+  back(){ return goBack(); }
+};
+
+/* =====================================================================
+   8) ALT MENÜ & SAYFA GEÇİŞİ
+   ===================================================================== */
+const TABS=[['home','Ana Sayfa','home'],['fest','Takvim','cal'],['live','Canlı','live'],['news','Haberler','news'],['gallery','Galeri','img']];
+function renderTabbar(){
+  $('#tabbar').innerHTML = TABS.map(([k,l,i])=> k==='live'
+    ? `<button class="tab center ${S.tab===k?'on':''}" data-tab="${k}" aria-label="Radyo ve canlı yayın"><span class="ctr">${ic(i,26)}</span>${l}</button>`
+    : `<button class="tab ${S.tab===k?'on':''}" data-tab="${k}">${ic(i)}${l}</button>`).join('');
+}
+function go(tab){
+  if(S.tab===tab){ $('#view').scrollTo({top:0,behavior:'smooth'}); return; }
+  if(S.tab==='live' && tab!=='live') stopVideoIfAny();
+  S.tab=tab; vib(8);
+  $$('.page').forEach(p=>p.classList.toggle('active', p.id==='p-'+tab));
+  $('#view').scrollTop=0;
+  renderTabbar(); renderPage(tab); renderMini();
+}
+$('#tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]'); if(b) go(b.dataset.tab);});
+
+function renderPage(t){ ({home:renderHome,fest:renderFest,live:renderLive,news:renderNews,gallery:renderGallery})[t](); }
+function renderAll(){ renderPage(S.tab); renderMini(); }
+
+/* =====================================================================
+   9) ANA SAYFA
+   ===================================================================== */
+function heroHtml(){
+  const L=S.live, on=!!L.isLive;
+  const playIc = S.playing? ic('pause',20) : S.buffering? spinner : ic('play',20);
+  const playTx = S.playing? 'Durdur' : S.buffering? 'Bağlanıyor' : 'Dinle';
+  return `<div class="hero"><div class="ring"></div>
+    ${on? `<span class="badge live"><i></i>CANLI YAYINDA</span>` : `<span class="badge off">${S.playing? 'ŞU AN ÇALIYOR':'7/24 RADYO'}</span>`}
+    ${on? '' : `<span class="presenter">${esc(PRESENTER)}</span>`}
+    <h1>${esc(on? (L.title||'Canlı yayın') : radioName())}</h1>
+    <p>${on? esc((L.host||'Yayıncı')+' · '+(L.mode==='video'?'Görüntülü yayın':'Sesli yayın')) : 'Yolun müziği, motorcuların sesi'}</p>
+    <div class="hero-actions">
+      <button class="hbtn white" data-act="radio">${playIc}${playTx}</button>
+      ${on && L.mode==='video' ? `<button class="hbtn glass" data-act="watch">${ic('video',20)}İzle</button>` : `<button class="hbtn glass" data-act="golive">${ic('live',20)}Canlı</button>`}
+    </div></div>`;
+}
+function upcoming(){ const t=todayStr(); return S.festivals.filter(f=>(f.end||f.start)>=t).sort((a,b)=>a.start<b.start?-1:1); }
+function festMini(f,i){
+  const d=parseDate(f.start);
+  return `<button class="fest-mini" data-fest="${f.id}"><div class="datebox ${i===0&&!f.cancelled?'hot':''}"><b>${d?d.getDate():'?'}</b><span>${d?AY_KISA[d.getMonth()]:''}</span></div>
+    <div style="min-width:0"><div style="font-weight:700;font-size:15px;line-height:1.25">${esc(f.title)}</div><div class="meta">${ic('pin')}${esc(f.city||'')}</div>${f.cancelled?'<span class="iptal">İPTAL</span>':''}</div></button>`;
+}
+function newsRow(n){
+  return `<button class="news-row" data-news="${n.id}"><div class="th" style="${cssUrl(n.image)}"></div>
+    <div style="min-width:0;flex:1"><div class="cat">${esc(n.category||'Haber')}</div><div class="t">${esc(n.title)}</div><div class="small">${ago(n.createdAt)}</div></div></button>`;
+}
+function videoCard(v, mini){
+  return `<button class="vcard ${mini?'vmini':''}" data-video="${v.id}"><div class="vthumb" style="${cssUrl(videoThumb(v))}"><span class="pb">${ic('play',24)}</span></div><div class="t">${esc(v.title)}</div>${mini?'':`<div class="small" style="margin-top:2px">${ago(v.createdAt)}</div>`}</button>`;
+}
+function renderHome(){
+  const up=upcoming().slice(0,6), nw=S.news.slice(0,3), vd=S.videos.slice(0,6), ph=S.photos.slice(0,6);
+  $('#p-home').innerHTML = `
+    ${heroHtml()}
+    <div class="sec"><div class="sec-head"><h2>Yaklaşan Festivaller</h2><button class="link-btn" data-go="fest">Takvim</button></div>
+      ${up.length? `<div class="hscroll">${up.map(festMini).join('')}</div>` : `<div class="empty">${S.loaded.festivals?'Yakında yeni festivaller eklenecek.':'Yükleniyor…'}</div>`}</div>
+    <div class="sec"><div class="sec-head"><h2>Son Haberler</h2><button class="link-btn" data-go="news">Tümü</button></div>
+      ${nw.length? nw.map(newsRow).join('') : `<div class="empty">${S.loaded.news?'Henüz haber yok.':'Yükleniyor…'}</div>`}</div>
+    <div class="sec"><div class="sec-head"><h2>Videolar</h2><button class="link-btn" data-go="gallery" data-gal="video">Tümü</button></div>
+      ${vd.length? `<div class="hscroll">${vd.map(v=>videoCard(v,true)).join('')}</div>` : `<div class="empty">Henüz video yok.</div>`}</div>
+    ${ph.length? `<div class="sec"><div class="sec-head"><h2>Fotoğraflar</h2><button class="link-btn" data-go="gallery" data-gal="photo">Tümü</button></div>
+      <div class="pgrid">${ph.map(p=>`<button data-photo="${p.id}" style="${cssUrl(p.thumb)}" aria-label="${esc(p.caption||'Fotoğraf')}"></button>`).join('')}</div></div>`:''}`;
+}
+
+/* =====================================================================
+   10) FESTİVAL TAKVİMİ
+   ===================================================================== */
+const AY3=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+function calDate(f){
+  const x=parseDate(f.start), y=parseDate(f.end||f.start); if(!x) return '';
+  const p=n=>String(n).padStart(2,'0');
+  if(!y || f.start===(f.end||f.start)) return p(x.getDate())+' '+AY3[x.getMonth()];
+  if(x.getMonth()===y.getMonth()) return p(x.getDate())+' – '+p(y.getDate())+' '+AY3[y.getMonth()];
+  return p(x.getDate())+' '+AY3[x.getMonth()]+' – '+p(y.getDate())+' '+AY3[y.getMonth()];
+}
+function escW(t){ return esc(t).replace(/\//g,'/<wbr>'); }
+function calUpdated(){
+  let t=S.calUpdatedAt||0; S.festivals.forEach(f=>{ t=Math.max(t, f.updatedAt||f.createdAt||0); });
+  if(!t) t=Date.now(); const d=new Date(t); return d.getDate()+' '+AYLAR[d.getMonth()]+' '+d.getFullYear();
+}
+function renderFest(){
+  const list=upcoming(), y=esc(S.calYear);
+  $('#p-fest').innerHTML = `
+    <h1 class="page-title">Festival Takvimi</h1><p class="page-sub">Türkiye motosiklet etkinlik, yarış ve festivalleri. Biten festivaller tablodan kendiliğinden çıkar.</p>
+    <div class="cal" id="calCard">
+      <div class="cal-head">
+        <span class="cal-sub">Türkiye Motosiklet Etkinlik, Yarış ve Festivalleri</span>
+        <div class="cal-brand"><span class="cal-year">${y}</span><img src="logo-dark.png" alt="Motosiklet Radyo TV"><span class="cal-year">${y}</span></div>
+      </div>
+      <div class="cal-row cal-th" role="row"><div>TARİH</div><div>ETKİNLİK</div><div>DÜZENLEYEN</div><div>ŞEHİR</div></div>
+      <div class="cal-body"><div class="cal-wm" aria-hidden="true"></div>
+      ${list.length? list.map(f=>`<button class="cal-row ${f.cancelled?'cx':''}" data-fest="${f.id}" aria-label="${esc(f.title)}${f.cancelled?' (iptal)':''}">
+          <div class="c-date">${esc(calDate(f))}</div>
+          <div>${escW(f.title)}${f.cancelled?'<span class="iptal">İPTAL</span>':''}</div>
+          <div>${escW(f.organizer||'')}</div>
+          <div>${escW(f.city||'')}</div></button>`).join('')
+        : `<div class="cal-empty">${S.loaded.festivals?'Yaklaşan festival yok. Yeni festivaller eklenince burada görünecek.':'Yükleniyor…'}</div>`}
+      </div>
+      <div class="cal-foot"><span>Güncelleme: <b>${esc(calUpdated())}</b></span><span>@motosikletradyotvofficial</span></div>
+    </div>
+    <div class="cal-actions">
+      <button class="btn red" data-act="caljpg">${ic('img',18)}JPEG indir</button>
+      <button class="btn dark" data-act="calpdf">${ic('news',18)}PDF indir</button>
+      <button class="btn" data-act="calshare" aria-label="Takvimi paylaş" style="padding:0">${ic('share',20)}</button>
+    </div>
+    <p class="small" style="margin-top:10px;text-align:center">Bir satıra dokununca festivalin detayları açılır.</p>`;
+}
+
+/* ---- Takvim görselini çiz (JPEG / PDF için) ---- */
+function loadImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; }); }
+function rrect(x,X,Y,w,h,r){ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+w,Y,X+w,Y+h,r); x.arcTo(X+w,Y+h,X,Y+h,r); x.arcTo(X,Y+h,X,Y,r); x.arcTo(X,Y,X+w,Y,r); x.closePath(); }
+function wrapText(x,text,maxW,maxLines){
+  const parts=String(text||'').match(/[^\s\/]+\/?|\/|\s+/g)||[], lines=[]; let cur='';
+  const push=()=>{ if(cur.trim()) lines.push(cur.trim()); cur=''; };
+  parts.forEach(pt=>{
+    if(/^\s+$/.test(pt)){ if(cur) cur+=' '; return; }
+    if(x.measureText(cur+pt).width<=maxW){ cur+=pt; return; }
+    push();
+    while(x.measureText(pt).width>maxW){ let k=pt.length; while(k>1 && x.measureText(pt.slice(0,k)).width>maxW) k--; lines.push(pt.slice(0,k)); pt=pt.slice(k); }
+    cur=pt;
+  });
+  push();
+  if(lines.length>maxLines){ const keep=lines.slice(0,maxLines); let last=keep[maxLines-1]; while(last.length>1 && x.measureText(last+'…').width>maxW) last=last.slice(0,-1); keep[maxLines-1]=last+'…'; return keep; }
+  return lines.length? lines : [''];
+}
+/* Filigran: çapraz, tekrarlanan logo + hesap adı. Okunabilirliği bozmayacak kadar soluk. */
+function drawWatermark(x, logo, X, Y, w, h, FF){
+  if(h<=0) return;
+  x.save();
+  x.beginPath(); x.rect(X,Y,w,h); x.clip();
+  x.translate(X+w/2, Y+h/2); x.rotate(-0.42);
+  const R=Math.hypot(w,h)/2+200, stepX=430, stepY=210;
+  const lw=300, lh=logo? lw*logo.height/logo.width : 0;
+  let row=0;
+  for(let yy=-R; yy<=R; yy+=stepY, row++){
+    for(let xx=-R+(row%2? stepX/2:0); xx<=R; xx+=stepX){
+      if(logo){ x.globalAlpha=0.075; x.drawImage(logo, xx-lw/2, yy-lh/2-12, lw, lh); }
+      x.globalAlpha=0.09; x.fillStyle='#141414'; x.font=`700 20px ${FF}`; x.textAlign='center'; x.textBaseline='middle';
+      x.fillText('MOTOSİKLET RADYO TV', xx, yy+lh/2+10);
+    }
+  }
+  x.restore();
+}
+async function drawPoster(){
+  const list=upcoming(), year=String(S.calYear);
+  const W=1240, M=36, cols=[196,440,290,242], heads=['TARİH','ETKİNLİK','DÜZENLEYEN','ŞEHİR'];
+  const FF="Poppins, 'Segoe UI', Roboto, sans-serif";
+  try{ await Promise.all([document.fonts.load(`800 60px Poppins`),document.fonts.load(`500 25px Poppins`),document.fonts.load(`700 25px Poppins`)]); }catch(e){}
+  const logo=await loadImg('logo-dark.png').catch(()=>null);
+  const wmLogo=await loadImg('logo-light.png').catch(()=>null);
+  const c=document.createElement('canvas'), x=c.getContext('2d');
+  const colX=[M]; cols.forEach((w,i)=>colX.push(colX[i]+w));
+  const PAD=14, LH=32, BADGE=118;
+  x.font=`500 25px ${FF}`;
+  const rows=list.map(f=>{
+    const cells=[calDate(f), f.title||'', f.organizer||'', f.city||''];
+    const ls=cells.map((t,i)=>{ x.font=(i===0?'700':'500')+` 25px ${FF}`; return wrapText(x,t,cols[i]-PAD*2-(i===1&&f.cancelled?BADGE:0),3); });
+    const h=Math.max(66, Math.max(...ls.map(l=>l.length))*LH+26);
+    return {f,ls,h};
+  });
+  const HEAD=290, TH=64, FOOT=96, EMPTY=rows.length?0:140;
+  const H=HEAD+TH+rows.reduce((a,r)=>a+r.h,0)+EMPTY+FOOT;
+  c.width=W; c.height=H;
+  x.fillStyle='#FFFFFF'; x.fillRect(0,0,W,H);
+  // Üst bant
+  x.fillStyle='#0E0F12'; x.fillRect(0,0,W,HEAD);
+  x.font=`700 25px ${FF}`; const sub='Türkiye Motosiklet Etkinlik, Yarış ve Festivalleri'; const sw=x.measureText(sub).width+52;
+  x.fillStyle='#E30613'; rrect(x,(W-sw)/2,26,sw,50,10); x.fill();
+  x.fillStyle='#FFFFFF'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(sub,W/2,52);
+  let lw=0; if(logo){ const lh=160; lw=lh*logo.width/logo.height; if(lw>560){ lw=560; } const lh2=lw*logo.height/logo.width; x.drawImage(logo,(W-lw)/2,96+(170-lh2)/2,lw,lh2); }
+  x.font=`800 104px ${FF}`; x.fillStyle='#FFFFFF';
+  const side=(W-lw)/4; x.fillText(year,side,184); x.fillText(year,W-side,184);
+  // Başlık satırı
+  let y=HEAD; x.fillStyle='#E30613'; x.fillRect(M,y,W-2*M,TH);
+  x.font=`700 24px ${FF}`; x.fillStyle='#FFFFFF'; x.textAlign='left';
+  heads.forEach((t,i)=>x.fillText(t,colX[i]+PAD,y+TH/2+1));
+  x.strokeStyle='#B8000F'; x.lineWidth=2; for(let i=1;i<cols.length;i++){ x.beginPath(); x.moveTo(colX[i],y); x.lineTo(colX[i],y+TH); x.stroke(); }
+  y+=TH;
+  // Satırlar — 1) zemin ve çizgiler
+  const bodyTop=y;
+  rows.forEach((r,ri)=>{
+    const cx=!!r.f.cancelled;
+    x.fillStyle= cx? '#FFD3D8' : (ri%2? '#F7F6F3':'#FFFFFF'); x.fillRect(M,y,W-2*M,r.h);
+    x.strokeStyle= cx? '#F2A3AB':'#E3E0DB'; x.lineWidth=1.5;
+    x.beginPath(); x.moveTo(M,y+r.h); x.lineTo(W-M,y+r.h); x.stroke();
+    for(let i=1;i<cols.length;i++){ x.beginPath(); x.moveTo(colX[i],y); x.lineTo(colX[i],y+r.h); x.stroke(); }
+    y+=r.h;
+  });
+  if(!rows.length) y+=EMPTY;
+  // 2) Filigran: tablonun altına, yazıların arkasına çapraz Motosiklet Radyo TV logoları
+  drawWatermark(x, wmLogo, M, bodyTop, W-2*M, y-bodyTop, FF);
+  // 3) Yazılar ve İPTAL etiketleri
+  y=bodyTop;
+  rows.forEach(r=>{
+    const cx=!!r.f.cancelled;
+    r.ls.forEach((lines,i)=>{
+      x.font=(i===0?'700':'500')+` 25px ${FF}`; x.fillStyle= cx? '#7A0010':'#141414'; x.textBaseline='middle';
+      const top=y+r.h/2-(lines.length-1)*LH/2;
+      lines.forEach((ln,k)=>x.fillText(ln,colX[i]+PAD,top+k*LH));
+    });
+    if(cx){
+      const bx=colX[2]-PAD-BADGE+8, by=y+r.h/2;
+      x.save(); x.translate(bx+BADGE/2-4,by); x.rotate(-0.09);
+      x.shadowColor='rgba(227,6,19,.45)'; x.shadowBlur=10; x.fillStyle='#E30613'; rrect(x,-52,-22,104,44,8); x.fill();
+      x.shadowBlur=0; x.font=`800 25px ${FF}`; x.fillStyle='#FFFFFF'; x.textAlign='center'; x.fillText('İPTAL',0,1);
+      x.restore(); x.textAlign='left';
+    }
+    y+=r.h;
+  });
+  if(!rows.length){ x.font=`500 26px ${FF}`; x.fillStyle='#5F5C58'; x.textAlign='center'; x.fillText('Yaklaşan festival yok',W/2,y+EMPTY/2); x.textAlign='left'; y+=EMPTY; }
+  // Tablo çerçevesi
+  x.strokeStyle='#CFCBC4'; x.lineWidth=2; x.strokeRect(M,HEAD,W-2*M,y-HEAD);
+  // Alt bilgi
+  x.font=`500 23px ${FF}`; x.fillStyle='#5F5C58'; x.textBaseline='middle';
+  x.fillText('Güncelleme Tarihi: '+calUpdated(),M,y+FOOT/2);
+  x.textAlign='right'; x.fillText('Motosiklet Radyo TV · @motosikletradyotvofficial',W-M,y+FOOT/2); x.textAlign='left';
+  return c;
+}
+let _pdfLoading=null;
+function loadJsPdf(){ return _pdfLoading=_pdfLoading||new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.onload=res; s.onerror=()=>{_pdfLoading=null;rej();}; document.head.appendChild(s); }); }
+function deliverFile(dataUrl,name,mime,doShare){
+  const b64=dataUrl.slice(dataUrl.indexOf(',')+1);
+  if(AND && typeof AND.saveFile==='function'){ doShare? AND.shareFile(b64,name,mime) : AND.saveFile(b64,name,mime); return; }
+  if(AND){ toast('Bu özellik için uygulamanın yeni sürümünü yükleyin'); return; }
+  const a=document.createElement('a'); a.href=dataUrl; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+}
+async function exportCal(kind){
+  if(!upcoming().length) return toast('Takvimde gösterilecek festival yok');
+  toast('Takvim hazırlanıyor…');
+  try{
+    const c=await drawPoster(), jpg=c.toDataURL('image/jpeg',0.92), base='Motosiklet-Festival-Takvimi-'+S.calYear;
+    if(kind==='pdf'){
+      try{ await loadJsPdf(); }catch(e){ return toast('PDF için internet bağlantısı gerekli'); }
+      const pdf=new window.jspdf.jsPDF({orientation:c.width>c.height?'landscape':'portrait',unit:'px',format:[c.width,c.height],hotfixes:['px_scaling'],compress:true});
+      pdf.addImage(jpg,'JPEG',0,0,c.width,c.height);
+      return deliverFile(pdf.output('datauristring'),base+'.pdf','application/pdf',false);
+    }
+    deliverFile(jpg,base+'.jpg','image/jpeg',kind==='share');
+  }catch(e){ console.warn(e); toast('Takvim oluşturulamadı'); }
+}
+function openFest(id){
+  const f=S.festivals.find(x=>x.id===id); if(!f) return;
+  const q=encodeURIComponent([f.place,f.city].filter(Boolean).join(', '));
+  openSheet(`<div class="sheet-head"><span class="cat">Festival</span><button class="icon-btn plain" data-close aria-label="Kapat">${ic('close')}</button></div>
+    ${f.image? `<div class="cover" style="${cssUrl(f.image)};aspect-ratio:3/4"></div>`:''}
+    ${f.cancelled? `<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#FFD3D8;color:#7A0010;font-weight:600;margin-bottom:14px"><span class="iptal" style="font-size:13px">İPTAL</span>Bu festival iptal edildi.</div>`:''}
+    <h2 style="margin:0 0 10px;font-size:26px;line-height:1.15;font-weight:800">${esc(f.title)}</h2>
+    <div class="meta" style="font-size:15px">${ic('cal')}${fmtRange(f.start,f.end)}</div>
+    ${f.organizer? `<div class="meta" style="font-size:15px">${ic('user')}${esc(f.organizer)}</div>`:''}
+    <div class="meta" style="font-size:15px;margin-bottom:12px">${ic('pin')}${esc([f.city,f.place].filter(Boolean).join(' · '))}</div>
+    ${(f.tags||[]).length? `<div class="tags" style="margin-bottom:14px">${f.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}
+    <div class="prose">${paragraphs(f.desc||'')}</div>
+    <div class="row" style="margin-top:16px">
+      ${q? `<button class="btn" style="flex:1" onclick="openExt('https://www.google.com/maps/search/?api=1&query=${q}')">${ic('map',20)}Harita</button>`:''}
+      <button class="btn red" style="flex:1" onclick="share(${esc(JSON.stringify(f.title+' — '+fmtRange(f.start,f.end)+' · '+(f.city||'')+' | Motosiklet Radyo TV'))})">${ic('share',20)}Paylaş</button>
+    </div>`);
+}
+
+/* =====================================================================
+   11) CANLI / RADYO
+   ===================================================================== */
+function renderLive(){
+  const L=S.live, on=!!L.isLive, hasVideo = on && L.mode==='video' && L.videoUrl;
+  const playIc = S.playing? ic('pause') : S.buffering? spinner : ic('play');
+  const name = (()=>{try{return localStorage.getItem('mrtv_name')||'';}catch(e){return '';}})();
+  $('#p-live').innerHTML = `
+    <div class="seg" style="margin-top:6px"><button class="${S.liveMode==='audio'?'on':''}" data-lm="audio">${'Dinle'}</button><button class="${S.liveMode==='video'?'on':''}" data-lm="video">İzle${hasVideo?' ●':''}</button></div>
+    ${S.liveMode==='audio' ? `
+      <div class="disc-wrap"><div class="disc ${S.playing?'spin':''}"><img class="logo-light" src="logo-light.png" alt=""><img class="logo-dark" src="logo-dark.png" alt=""></div></div>
+      <div class="live-info">
+        ${on && L.mode==='audio'? `<span class="badge red"><i style="width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.2s infinite"></i>CANLI</span>` : `<span class="badge grey">${S.playing?'ÇALIYOR':'RADYO'}</span>`}
+        ${S.live.isLive && S.live.mode==='audio'
+          ? `<h2>${esc(Player.title())}</h2><div class="small" style="font-size:14px">${esc(Player.sub())}</div>`
+          : `<span class="presenter">${esc(PRESENTER)}</span><h2>${esc(radioName())}</h2><div class="small" style="font-size:14px">Motosiklet Radyo TV</div>`}
+      </div>
+      <div class="player-row">
+        <button class="big-play" data-act="radio" aria-label="${S.playing?'Durdur':'Dinle'}">${playIc}</button>
+        <div class="vol">${ic('vol')}<label class="sr" for="volR">Ses</label><input id="volR" type="range" min="0" max="100" value="${S.vol??100}"></div>
+      </div>` : `
+      <div class="video-box" id="liveVideo">${hasVideo? videoEmbed(L.videoUrl) : `<div style="padding:24px">${ic('video',36)}<p style="margin:10px 0 0">Şu anda görüntülü canlı yayın yok.<br>Yayın başlayınca burada izleyebilirsin.</p></div>`}</div>
+      <div class="live-info" style="margin-top:16px">
+        ${hasVideo? `<span class="badge red">CANLI</span><h2>${esc(L.title||'Canlı yayın')}</h2><div class="small" style="font-size:14px">${esc(L.host||'')}</div>
+          <button class="btn" style="margin-top:14px" onclick="openExt(S.live.videoUrl)">${ic('ext',18)}Ayrı pencerede aç</button>` : ''}
+      </div>`}
+    <div class="msg-box">
+      <h3>${ic('msg',18)} Yayına mesaj gönder</h3>
+      <div class="field"><label for="mName">Adın</label><input class="inp" id="mName" maxlength="40" value="${esc(name)}" placeholder="Örn. Ahmet, Bursa"></div>
+      <div class="row"><label class="sr" for="mText">Mesajın</label><input class="inp" id="mText" maxlength="300" placeholder="Selam! Şarkı isteğim…" style="flex:1">
+        <button class="btn red" data-act="sendmsg" aria-label="Gönder" style="width:52px;padding:0">${ic('send',20)}</button></div>
+    </div>`;
+  mountHls($('#p-live'));
+}
+function stopVideoIfAny(){ const v=$('#liveVideo'); if(v){ const x=v.querySelector('video'); if(x&&x._hls) x._hls.destroy(); if(v.querySelector('iframe,video')) v.innerHTML=''; } }
+async function sendMessage(){
+  const n=$('#mName').value.trim(), t=$('#mText').value.trim();
+  if(!t) return toast('Mesaj yazmadın');
+  const last=+localStorage.getItem('mrtv_lastmsg')||0;
+  if(Date.now()-last<30000) return toast('Biraz bekleyip tekrar gönderebilirsin');
+  try{
+    localStorage.setItem('mrtv_name',n);
+    await DB.add('messages',{name:n.slice(0,40)||'Dinleyici',text:t.slice(0,300),createdAt:Date.now()});
+    localStorage.setItem('mrtv_lastmsg',Date.now());
+    $('#mText').value=''; toast('Mesajın yayıncıya gönderildi'); vib(20);
+  }catch(e){ toast('Gönderilemedi, internet bağlantını kontrol et'); }
+}
+
+/* =====================================================================
+   12) HABERLER
+   ===================================================================== */
+function renderNews(){
+  const cats=['Tümü',...new Set(S.news.map(n=>n.category).filter(Boolean))];
+  if(!cats.includes(S.newsCat)) S.newsCat='Tümü';
+  const list=S.news.filter(n=>S.newsCat==='Tümü'||n.category===S.newsCat);
+  const [first,...rest]=list;
+  $('#p-news').innerHTML = `<h1 class="page-title">Haberler</h1><p class="page-sub">Motosiklet dünyasından güncel gelişmeler</p>
+    ${cats.length>2? `<div class="chips">${cats.map(c=>`<button class="chip ${S.newsCat===c?'on':''}" data-nc="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
+    ${first? `<button class="feature" data-news="${first.id}"><div class="im" style="${cssUrl(first.image)}"><span class="badge">MANŞET</span></div>
+      <h3>${esc(first.title)}</h3><div class="small">${esc(first.category||'Haber')} · ${ago(first.createdAt)}</div></button>
+      <div style="margin-top:10px">${rest.map(newsRow).join('')}</div>` : `<div class="empty">${S.loaded.news?'Henüz haber yok.':'Yükleniyor…'}</div>`}`;
+}
+function openNews(id){
+  const n=S.news.find(x=>x.id===id); if(!n) return;
+  openSheet(`<div class="sheet-head"><span class="cat">${esc(n.category||'Haber')}</span><button class="icon-btn plain" data-close aria-label="Kapat">${ic('close')}</button></div>
+    ${n.image? `<div class="cover" style="${cssUrl(n.image)}"></div>`:''}
+    <h2 style="margin:0 0 6px;font-size:25px;line-height:1.2;font-weight:800">${esc(n.title)}</h2>
+    <div class="small" style="margin-bottom:16px">${ago(n.createdAt)}</div>
+    <div class="prose">${paragraphs(n.body||'')}</div>
+    <button class="btn block" style="margin-top:10px" onclick="share(${esc(JSON.stringify(n.title+' | Motosiklet Radyo TV'))})">${ic('share',20)}Paylaş</button>`);
+}
+
+/* =====================================================================
+   13) GALERİ
+   ===================================================================== */
+function renderGallery(){
+  const albums=['Tümü',...new Set(S.photos.map(p=>p.album).filter(Boolean))];
+  if(!albums.includes(S.album)) S.album='Tümü';
+  const ph=S.photos.filter(p=>S.album==='Tümü'||p.album===S.album);
+  $('#p-gallery').innerHTML = `<h1 class="page-title">Galeri</h1><p class="page-sub">Festivallerden, yollardan, buluşmalardan</p>
+    <div class="seg"><button class="${S.galTab==='video'?'on':''}" data-gt="video">Videolar</button><button class="${S.galTab==='photo'?'on':''}" data-gt="photo">Fotoğraflar</button></div>
+    ${S.galTab==='video'
+      ? (S.videos.length? `<div class="vlist">${S.videos.map(v=>videoCard(v)).join('')}</div>` : `<div class="empty">Henüz video yok.</div>`)
+      : `${albums.length>2? `<div class="chips">${albums.map(a=>`<button class="chip ${S.album===a?'on':''}" data-al="${esc(a)}">${esc(a)}</button>`).join('')}</div>`:''}
+         ${ph.length? `<div class="pgrid">${ph.map(p=>`<button data-photo="${p.id}" style="${cssUrl(p.thumb)}" aria-label="${esc(p.caption||'Fotoğraf')}"></button>`).join('')}</div>` : `<div class="empty">Henüz fotoğraf yok.</div>`}`}`;
+}
+function openVideo(id){
+  const v=S.videos.find(x=>x.id===id); if(!v) return;
+  if(S.playing||S.buffering) Player.stop();
+  openSheet(`<div class="sheet-head"><span class="cat">Video</span><button class="icon-btn plain" data-close aria-label="Kapat">${ic('close')}</button></div>
+    <div class="video-box">${v.url? videoEmbed(v.url) : '<p>Video linki eklenmemiş.</p>'}</div>
+    <h2 style="margin:14px 0 4px;font-size:21px;font-weight:700">${esc(v.title)}</h2>
+    <div class="small" style="margin-bottom:10px">${ago(v.createdAt)}</div>
+    <div class="prose" style="font-size:15px">${paragraphs(v.desc||'')}</div>`);
+  mountHls($('#sheet'));
+}
+
+/* Tam ekran fotoğraf görüntüleyici (kaydırarak geçiş) */
+const Viewer = {
+  list:[], i:0,
+  open(id){
+    this.list = S.photos.filter(p=>S.tab!=='gallery'||S.album==='Tümü'||p.album===S.album);
+    this.i = Math.max(0,this.list.findIndex(p=>p.id===id));
+    $('#viewer').classList.add('show'); this.show();
+  },
+  async show(){
+    const p=this.list[this.i]; if(!p) return;
+    const v=$('#viewer');
+    v.innerHTML = `<div class="vtop"><span class="small" style="color:#ccc">${this.i+1} / ${this.list.length}${p.album?' · '+esc(p.album):''}</span>
+      <button class="icon-btn" data-vclose aria-label="Kapat">${ic('close')}</button></div>
+      <div class="vimg"><img src="${p.thumb}" alt="${esc(p.caption||'Fotoğraf')}"></div>
+      <div class="vcap">${esc(p.caption||'')}</div>`;
+    try{ const full = await DB.get('photoFull', p.id); if(full && full.image && this.list[this.i]===p){ const im=v.querySelector('.vimg img'); if(im) im.src=full.image; } }catch(e){}
+  },
+  close(){ $('#viewer').classList.remove('show'); $('#viewer').innerHTML=''; },
+  step(d){ const n=this.i+d; if(n<0||n>=this.list.length) return; this.i=n; this.show(); }
+};
+(function(){
+  const v=$('#viewer'); let x0=null;
+  v.addEventListener('click',e=>{ if(e.target.closest('[data-vclose]')) Viewer.close(); });
+  v.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
+  v.addEventListener('touchend',e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>50) Viewer.step(dx<0?1:-1); x0=null; });
+})();
+
+/* =====================================================================
+   14) MİNİ OYNATICI
+   ===================================================================== */
+function renderMini(){
+  const show = S.tab!=='live' && (S.playing || S.buffering || (S.live.isLive && S.tab!=='home'));
+  $('#mini').classList.toggle('show', !!show);
+  $('#mpIcon').innerHTML = S.playing? spinner : ic('live',20);
+  $('#mpTitle').textContent = Player.title();
+  $('#mpSub').textContent = S.live.isLive? ((S.live.host||'Yayıncı')+' · canlı yayında') : (S.playing?PRESENTER+' · çalıyor':S.buffering?'Bağlanıyor…':PRESENTER);
+  $('#mpBtn').innerHTML = S.playing||S.buffering? ic('pause',18) : ic('play',18);
+  $('#mpBtn').setAttribute('aria-label', S.playing?'Durdur':'Dinle');
+}
+function renderPlayState(){
+  renderMini();
+  if(S.tab==='home') renderHome();
+  if(S.tab==='live' && S.liveMode==='audio') renderLive();
+}
+$('#mpBtn').onclick=()=>Player.toggle();
+$('#mpOpen').onclick=()=>go('live');
+
+/* =====================================================================
+   15) ALT PENCERE (SHEET)
+   ===================================================================== */
+function openSheet(html){ $('#sheet').innerHTML='<div class="grab"></div>'+html; $('#sheet').scrollTop=0; $('#backdrop').classList.add('show'); $('#sheet').classList.add('show'); }
+function closeSheet(){ $$('#sheet video').forEach(v=>{ if(v._hls) v._hls.destroy(); v.pause&&v.pause(); }); $('#sheet').classList.remove('show'); $('#backdrop').classList.remove('show'); setTimeout(()=>{ if(!$('#sheet').classList.contains('show')) $('#sheet').innerHTML=''; },300); }
+$('#backdrop').onclick=closeSheet;
+$('#sheet').addEventListener('click',e=>{ if(e.target.closest('[data-close]')) closeSheet(); });
+
+function openSettings(){
+  const p=Theme.pref();
+  openSheet(`<div class="sheet-head"><h2>Ayarlar</h2><button class="icon-btn plain" data-close aria-label="Kapat">${ic('close')}</button></div>
+    <div class="field"><label>Görünüm</label>
+      <div class="seg" style="margin:0"><button class="${p==='system'?'on':''}" data-theme-set="system">Sistem</button><button class="${p==='light'?'on':''}" data-theme-set="light">${ic('sun',16)} Açık</button><button class="${p==='dark'?'on':''}" data-theme-set="dark">${ic('moon',16)} Koyu</button></div></div>
+    <div class="panel" style="margin-top:8px"><h3>Motosiklet Radyo TV</h3><div class="small">Sürüm ${AND? esc(AND.appVersion()):'1.0'}${DEMO?' · Demo modu':''}</div></div>`);
+}
+$('#settingsBtn').onclick=openSettings;
+function openContact(){
+  openSheet(`<div class="sheet-head"><h2>İletişim</h2><button class="icon-btn plain" data-close aria-label="Kapat">${ic('close')}</button></div>
+    <div class="contact-row" style="border:0;background:transparent;padding:4px 0 14px"><span class="ci">${ic('user')}</span><span><b style="font-size:18px">${esc(CONTACT.name)}</b><span class="small">Motosiklet Radyo TV</span></span></div>
+    <button class="contact-row" data-contact="mail"><span class="ci">${ic('mail')}</span><span style="flex:1;min-width:0"><b>E-posta</b><span class="small">${esc(CONTACT.email)}</span></span>${ic('next',18)}</button>
+    <button class="contact-row" data-contact="tel"><span class="ci">${ic('call')}</span><span style="flex:1;min-width:0"><b>Telefon</b><span class="small">${esc(CONTACT.phone)}</span></span>${ic('next',18)}</button>
+    <button class="contact-row" data-contact="wa"><span class="ci">${ic('wa')}</span><span style="flex:1;min-width:0"><b>WhatsApp</b><span class="small">${esc(CONTACT.phone)}</span></span>${ic('next',18)}</button>
+    <button class="contact-row" data-contact="ig"><span class="ci">${ic('cam')}</span><span style="flex:1;min-width:0"><b>Instagram</b><span class="small">@${esc(CONTACT.instagram)}</span></span>${ic('next',18)}</button>`);
+}
+$('#contactBtn').innerHTML = ic('call', 19);
+$('#contactBtn').onclick=openContact;
+$('#sheet').addEventListener('click',e=>{ const b=e.target.closest('[data-contact]'); if(!b) return;
+  const k=b.dataset.contact;
+  if(k==='mail') openExt('mailto:'+CONTACT.email+'?subject='+encodeURIComponent('Motosiklet Radyo TV'));
+  if(k==='tel') openExt('tel:'+CONTACT.tel);
+  if(k==='ig') openExt('https://www.instagram.com/'+CONTACT.instagram+'/');
+  if(k==='wa') openExt('https://wa.me/'+CONTACT.tel.replace('+',''));
+});
+$('#sheet').addEventListener('click',e=>{ const b=e.target.closest('[data-theme-set]'); if(b){ Theme.set(b.dataset.themeSet); openSettings(); } });
+
+/* =====================================================================
+   16) GENEL TIKLAMA YÖNETİMİ
+   ===================================================================== */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act],[data-go],[data-fest],[data-news],[data-video],[data-photo],[data-fw],[data-fm],[data-nc],[data-gt],[data-al],[data-lm]');
+  if(!t || t.closest('#admin')) return;
+  const d=t.dataset;
+  if(d.act==='radio') return Player.toggle();
+  if(d.act==='watch'){ S.liveMode='video'; return go('live'), renderLive(); }
+  if(d.act==='golive') return go('live');
+  if(d.act==='sendmsg') return sendMessage();
+  if(d.act==='caljpg') return exportCal('jpg');
+  if(d.act==='calpdf') return exportCal('pdf');
+  if(d.act==='calshare') return exportCal('share');
+  if(d.go){ if(d.gal) S.galTab=d.gal; return go(d.go); }
+  if(d.fest) return openFest(d.fest);
+  if(d.news) return openNews(d.news);
+  if(d.video) return openVideo(d.video);
+  if(d.photo) return Viewer.open(d.photo);
+  if(d.nc){ S.newsCat=d.nc; return renderNews(); }
+  if(d.gt){ S.galTab=d.gt; return renderGallery(); }
+  if(d.al){ S.album=d.al; return renderGallery(); }
+  if(d.lm){ if(d.lm==='audio') stopVideoIfAny(); else if(S.playing||S.buffering) Player.stop(); S.liveMode=d.lm; return renderLive(); }
+});
+document.addEventListener('input',e=>{ if(e.target.id==='volR'){ S.vol=+e.target.value; Player.volume(S.vol/100); } });
+
+/* Gizli giriş: logoya 2 saniye içinde 5 kez dokun */
+(function(){ let n=0,t0=0;
+  $('#logoBtn').addEventListener('click',()=>{
+    const now=Date.now(); if(now-t0>2000) n=0; t0=now; n++;
+    if(n>=5){ n=0; vib(40); Admin.enter(); }
+    else if(S.tab!=='home') go('home');
+  });
+})();
+
+/* Geri tuşu */
+function goBack(){
+  if($('#viewer').classList.contains('show')){ Viewer.close(); return true; }
+  if($('#sheet').classList.contains('show')){ closeSheet(); return true; }
+  if($('#admin').classList.contains('show')){ Admin.back(); return true; }
+  if(S.tab!=='home'){ go('home'); return true; }
+  return false;
+}
+window.addEventListener('keydown',e=>{ if(e.key==='Escape') goBack(); });
+
+/* =====================================================================
+   17) YÖNETİCİ PANELİ (gizli)
+   ===================================================================== */
+const Admin = {
+  view:'home', list:'news', editing:null, draft:{}, unsubMsg:null, timerH:null,
+  enter(){
+    if(Auth.user){ this.open(); return; }
+    openSheet(`<div class="sheet-head"><h2>Yönetici Girişi</h2><button class="icon-btn plain" data-close aria-label="Kapat">${ic('close')}</button></div>
+      ${DEMO? `<p class="help" style="margin:0 0 14px">Demo modu: herhangi bir e-posta ve <b>demo</b> şifresiyle girebilirsin.</p>`:''}
+      <div class="field"><label for="aEmail">E-posta</label><input class="inp" id="aEmail" type="email" autocomplete="username"></div>
+      <div class="field"><label for="aPass">Şifre</label><input class="inp" id="aPass" type="password" autocomplete="current-password"></div>
+      <button class="btn red block" id="aLogin">Giriş yap</button>`);
+    $('#aLogin').onclick=async()=>{
+      const b=$('#aLogin'); b.disabled=true; b.textContent='Giriş yapılıyor…';
+      try{ await Auth.login($('#aEmail').value.trim(), $('#aPass').value); closeSheet(); this.open(); }
+      catch(e){ b.disabled=false; b.textContent='Giriş yap'; toast(/network/.test(e.code||'')?'İnternet bağlantısı yok':'E-posta veya şifre hatalı'); }
+    };
+  },
+  open(){
+    this.view='home'; $('#admin').classList.add('show'); this.render();
+    if(!this.unsubMsg){ this.unsubMsg = DB.watch('messages', a=>{ if(a){ S.messages=a; if(this.view==='home'||(this.view==='list'&&this.list==='messages')) this.render(); } }); }
+    clearInterval(this.timerH); this.timerH=setInterval(()=>{ const el=$('#liveTimer'); if(el) el.textContent=this.elapsed(); },1000);
+  },
+  close(){ $('#admin').classList.remove('show'); $('#admin').innerHTML=''; clearInterval(this.timerH); },
+  back(){ if(this.view!=='home'){ this.view='home'; this.render(); } else this.close(); },
+  elapsed(){ const s=Math.max(0,Math.floor((Date.now()-(S.live.startedAt||Date.now()))/1000)); const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60; return (h?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0'); },
+  render(){
+    if(!$('#admin').classList.contains('show')) return;
+    const top = this.view==='home'
+      ? `<div><span class="adm-badge">YÖNETİCİ</span><div style="font-size:24px;font-weight:800;margin-top:4px">Yönetim Paneli</div></div>
+         <div class="row"><button class="icon-btn" data-a="logout" aria-label="Çıkış yap">${ic('logout',20)}</button><button class="icon-btn" data-a="close" aria-label="Paneli kapat">${ic('close',20)}</button></div>`
+      : `<button class="icon-btn" data-a="home" aria-label="Geri">${ic('back',20)}</button><div style="flex:1;font-size:20px;font-weight:800;margin-left:12px">${this.title()}</div>`;
+    $('#admin').innerHTML = `<div class="adm-top">${top}</div><div class="adm-body">${this.body()}</div>`;
+  },
+  title(){ return ({live:'Canlı Yayın',radio:'Radyo Kaynağı',edit:(this.editing?'Düzenle':'Yeni')+' · '+this.typeName(this.draft._type),list:'İçerikler'})[this.view]||''; },
+  typeName(t){ return ({news:'Haber',festivals:'Festival',videos:'Video',photos:'Fotoğraf'})[t]||''; },
+  body(){
+    if(this.view==='live') return this.liveForm();
+    if(this.view==='radio') return this.radioForm();
+    if(this.view==='edit') return this.editForm();
+    if(this.view==='list') return this.listView();
+    const L=S.live, on=!!L.isLive;
+    const recent=[...S.news.map(x=>({...x,_t:'news'})),...S.festivals.map(x=>({...x,_t:'festivals'})),...S.videos.map(x=>({...x,_t:'videos'}))].sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);
+    return `
+      <button class="panel ${on?'live-on':''}" data-a="live" style="width:100%;text-align:left;display:flex;gap:14px;align-items:center;${on?'':'background:var(--red);border-color:var(--red);color:#fff'}">
+        <span style="width:56px;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;${on?'background:var(--red);color:#fff':'background:#fff;color:#C20014'}">${ic('mic',28)}</span>
+        <span style="flex:1"><b style="font-size:20px;display:block">${on?'Şu an CANLI':'Canlı Yayın Başlat'}</b>
+          <span style="font-size:13px;${on?'color:var(--muted)':''}">${on? `<span id="liveTimer" class="timer">${this.elapsed()}</span> · ${esc(L.title||'')}`:'Sesli ya da görüntülü'}</span></span>${ic('next')}
+      </button>
+      <div class="qgrid">
+        ${[['news','Haber ekle','news','new'],['festivals','Festival takvimi','cal','list'],['videos','Video ekle','video','new'],['photos','Fotoğraf ekle','img','new']].map(([t,l,i,a])=>`<button class="qbtn" data-a="${a}" data-t="${t}" data-l="${t}"><span class="qi">${ic(i)}</span><span><b>${l}</b><div class="small">${(S[t]||[]).length} kayıt</div></span></button>`).join('')}
+      </div>
+      <button class="panel" data-a="radio" style="width:100%;text-align:left;display:flex;gap:12px;align-items:center">
+        <span class="qi" style="width:42px;height:42px;border-radius:13px;background:var(--surface2);display:flex;align-items:center;justify-content:center">${ic('link')}</span>
+        <span style="flex:1;min-width:0"><b style="display:block">Radyo kaynağı</b><span class="small" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(S.radio.streamUrl||'Yayın linki eklenmedi')}</span></span>${ic('next')}
+      </button>
+      <div class="panel"><div class="sec-head" style="margin-bottom:4px"><h3>Dinleyici mesajları</h3><button class="link-btn" data-a="list" data-l="messages">Tümü</button></div>
+        ${S.messages.length? S.messages.slice(0,3).map(m=>`<div class="item"><div class="tx"><b>${esc(m.name)}</b><div class="small" style="white-space:normal">${esc(m.text)}</div></div><span class="small">${ago(m.createdAt)}</span></div>`).join('') : '<div class="small">Henüz mesaj yok.</div>'}
+      </div>
+      <div class="panel"><div class="sec-head" style="margin-bottom:4px"><h3>Son eklenenler</h3><button class="link-btn" data-a="list" data-l="news">Yönet</button></div>
+        ${recent.length? recent.map(r=>this.itemRow(r,r._t)).join('') : '<div class="small">Henüz içerik yok.</div>'}
+      </div>`;
+  },
+  itemRow(x,t){
+    const th = t==='photos'? x.thumb : t==='videos'? videoThumb(x) : x.image;
+    const sub = t==='festivals'? fmtRange(x.start,x.end)+(x.cancelled?' · İPTAL':'') : t==='photos'? (x.album||'Albümsüz') : ago(x.createdAt);
+    return `<div class="item"><div class="th" style="${cssUrl(th)}"></div><div class="tx"><b>${esc(x.title||x.caption||'Fotoğraf')}</b><span class="small">${this.typeName(t)} · ${esc(sub)}</span></div>
+      ${t!=='photos'?`<button class="icon-btn plain" data-a="edit" data-t="${t}" data-id="${x.id}" aria-label="Düzenle">${ic('edit',18)}</button>`:''}
+      <button class="icon-btn plain" data-a="del" data-t="${t}" data-id="${x.id}" aria-label="Sil" style="color:var(--red-text)">${ic('trash',18)}</button></div>`;
+  },
+  listView(){
+    const tabs=[['news','Haber'],['festivals','Festival'],['videos','Video'],['photos','Foto'],['messages','Mesaj']];
+    const arr = S[this.list]||[];
+    if(this.list==='festivals') return `<div class="chips">${tabs.map(([k,l])=>`<button class="chip ${this.list===k?'on':''}" data-a="list" data-l="${k}">${l}</button>`).join('')}</div>`+this.festManager();
+    return `<div class="chips">${tabs.map(([k,l])=>`<button class="chip ${this.list===k?'on':''}" data-a="list" data-l="${k}">${l}</button>`).join('')}</div>
+      ${this.list!=='messages'? `<button class="btn red block" data-a="new" data-t="${this.list}" style="margin-bottom:12px">${ic('plus',20)}${this.typeName(this.list)} ekle</button>`:''}
+      <div class="panel">${arr.length? arr.map(x=> this.list==='messages'
+        ? `<div class="item"><div class="tx"><b>${esc(x.name)}</b><div class="small" style="white-space:normal">${esc(x.text)}</div><span class="small">${ago(x.createdAt)}</span></div><button class="icon-btn plain" data-a="del" data-t="messages" data-id="${x.id}" aria-label="Sil" style="color:var(--red-text)">${ic('trash',18)}</button></div>`
+        : this.itemRow(x,this.list)).join('') : '<div class="small">Kayıt yok.</div>'}</div>`;
+  },
+  festManager(){
+    const t=todayStr();
+    const all=[...S.festivals].sort((a,b)=>a.start<b.start?-1:a.start>b.start?1:0);
+    const orgs=[...new Set(S.festivals.map(f=>f.organizer).filter(Boolean))], cities=[...new Set(S.festivals.map(f=>f.city).filter(Boolean))];
+    return `
+      <div class="panel"><h3>Takvim yılı</h3><p class="help" style="margin:2px 0 10px">Tablonun üstünde logonun iki yanında yazan yıl.</p>
+        <div class="row"><label class="sr" for="calYear">Yıl</label><input class="inp" id="calYear" type="number" inputmode="numeric" min="2024" max="2100" value="${esc(S.calYear)}" style="flex:1">
+          <button class="btn red" data-a="saveyear">Kaydet</button></div></div>
+      <div class="panel"><h3>Tabloya festival ekle</h3>
+        <div class="row" style="margin-top:10px"><div class="field" style="flex:1"><label for="qStart">Başlangıç</label><input class="inp" type="date" id="qStart"></div>
+          <div class="field" style="flex:1"><label for="qEnd">Bitiş</label><input class="inp" type="date" id="qEnd"></div></div>
+        <div class="field"><label for="qTitle">Etkinlik</label><input class="inp" id="qTitle" placeholder="Örn. 5. Akhisar Motosiklet Festivali"></div>
+        <div class="field"><label for="qOrg">Düzenleyen</label><input class="inp" id="qOrg" list="orgList" placeholder="Örn. Akhisariders Motosiklet Kulübü"><datalist id="orgList">${orgs.map(o=>`<option value="${esc(o)}">`).join('')}</datalist></div>
+        <div class="field"><label for="qCity">Şehir</label><input class="inp" id="qCity" list="cityList" placeholder="Örn. Akhisar/Manisa"><datalist id="cityList">${cities.map(o=>`<option value="${esc(o)}">`).join('')}</datalist></div>
+        <button class="btn red block" data-a="qadd">${ic('plus',20)}Tabloya ekle</button>
+        <p class="help" style="margin:10px 0 0">Afiş, açıklama ve konum eklemek için listedeki satırın kalem simgesine bas.</p></div>
+      <div class="panel"><div class="sec-head" style="margin-bottom:8px"><h3>Festivaller (${all.length})</h3><button class="link-btn" data-a="preview">Tabloyu gör</button></div>
+        ${all.length? all.map(f=>{ const past=(f.end||f.start)<t; return `<div class="adm-cal-row ${f.cancelled?'cx':''} ${past?'past':''}">
+          <div class="d">${esc(calDate(f))}${past?'<div class="small">Bitti</div>':''}</div>
+          <div class="tx"><b>${esc(f.title)}</b><span class="small">${esc([f.organizer,f.city].filter(Boolean).join(' · '))}</span>${f.cancelled?'<span class="iptal" style="margin-top:6px">İPTAL</span>':''}</div>
+          <div class="acts">
+            <button class="mini-btn ${f.cancelled?'':'red'}" data-a="cancel" data-id="${f.id}">${f.cancelled?'İptali geri al':'İptal et'}</button>
+            <button class="icon-btn plain" data-a="edit" data-t="festivals" data-id="${f.id}" aria-label="Düzenle">${ic('edit',18)}</button>
+            <button class="icon-btn plain" data-a="del" data-t="festivals" data-id="${f.id}" aria-label="Sil" style="color:var(--red-text)">${ic('trash',18)}</button>
+          </div>
+        </div>`;}).join('') : '<div class="small">Henüz festival yok.</div>'}
+        <p class="help" style="margin:10px 0 0">Bitiş tarihi geçen festivaller uygulamadaki tablodan kendiliğinden çıkar; burada soluk görünür, istersen silebilirsin.</p></div>`;
+  },
+  liveForm(){
+    const L=S.live, on=!!L.isLive, d=this.draft;
+    const mode = on? L.mode : (d.mode||L.mode||'audio');
+    return `
+      ${on? `<div class="panel live-on" style="text-align:center"><span class="badge red">CANLI</span>
+        <div id="liveTimer" class="timer" style="font-size:40px;font-weight:800;margin:8px 0">${this.elapsed()}</div>
+        <div style="font-weight:700">${esc(L.title||'')}</div><div class="small">${mode==='video'?'Görüntülü':'Sesli'} · ${esc(L.host||'')}</div></div>`:''}
+      <div class="field"><label>Yayın türü</label><div class="seg" style="margin:0">
+        <button class="${mode==='audio'?'on':''}" data-a="lmode" data-m="audio" ${on?'disabled':''}>${ic('mic',16)} Sesli (Radyo)</button>
+        <button class="${mode==='video'?'on':''}" data-a="lmode" data-m="video" ${on?'disabled':''}>${ic('video',16)} Görüntülü</button></div></div>
+      <div class="field"><label for="lTitle">Yayın başlığı</label><input class="inp" id="lTitle" value="${esc(d.title??L.title??'')}" placeholder="Örn. Pazar sabahı sohbeti"></div>
+      <div class="field"><label for="lHost">Yayıncı adı</label><input class="inp" id="lHost" value="${esc(d.host??L.host??'')}" placeholder="Ekranda görünecek isim"></div>
+      ${mode==='video'? `<div class="field"><label for="lUrl">Canlı yayın linki</label><input class="inp" id="lUrl" type="url" value="${esc(d.videoUrl??L.videoUrl??'')}" placeholder="https://…"></div>
+        <p class="help">Desteklenenler: <b>YouTube</b>, <b>Facebook</b>, <b>Twitch</b>, <b>Kick</b>, <b>Vimeo</b> canlı yayın linkleri ve <b>.m3u8</b> / <b>.mp4</b> yayın adresleri. Yayını o platformun uygulamasından başlat, <b>Paylaş</b> ile linki kopyalayıp buraya yapıştır.</p>`
+      : `<p class="help">Sesli yayın, radyo kaynağına bağlanan yayın uygulamasından yapılır (telefon veya bilgisayar). Burada yayını başlatınca uygulamadaki herkes "CANLI" etiketini ve senin başlığını görür; radyo dinleyenler sesini duyar.</p>`}
+      <button class="btn ${on?'':'red'} block" data-a="${on?'stoplive':'golive'}" style="height:60px;font-size:17px;${on?'border:2px solid var(--red);color:var(--red-text)':''}">${on?'YAYINI BİTİR':'YAYINA BAŞLA'}</button>`;
+  },
+  radioForm(){
+    const R=S.radio;
+    return `<div class="field"><label for="rName">Radyo adı</label><input class="inp" id="rName" value="${esc(radioName())}"></div>
+      <div class="field"><label for="rUrl">Yayın linki (stream URL)</label><input class="inp" id="rUrl" type="url" value="${esc(R.streamUrl||'')}" placeholder="https://… (mp3 / aac / m3u8)"></div>
+      <p class="help">Radyo sunucusunun dinleme linki. Örn. Zeno.FM, Radyo sunucu firması veya Icecast/Shoutcast linki. Değiştirince bütün dinleyicilerde yeni link kullanılır.</p>
+      <div class="row"><button class="btn" style="flex:1" data-a="testradio">${ic('play',18)}Dene</button><button class="btn red" style="flex:2" data-a="saveradio">Kaydet</button></div>`;
+  },
+  editForm(){
+    const d=this.draft, t=d._type;
+    const img = t==='news'||t==='festivals';
+    let h='';
+    if(img) h+=`<label class="upload ${d.image?'has':''}" style="${cssUrl(d.image)}">${ic('upload',26)}<span>${d.image?'Görseli değiştir':(t==='news'?'Kapak fotoğrafı ekle':'Afiş ekle')}</span><input type="file" accept="image/*" class="sr" id="eImg"></label><div style="height:14px"></div>`;
+    if(t==='photos'){
+      h+=`<label class="upload">${ic('upload',26)}<span>Fotoğrafları seç (birden fazla)</span><input type="file" accept="image/*" multiple class="sr" id="ePhotos"></label><div style="height:12px"></div>
+        <div class="thumbs" id="ePrev">${(d.files||[]).map(f=>`<div style="${cssUrl(f.thumb)}"></div>`).join('')}</div>
+        <div class="field"><label for="eAlbum">Albüm adı</label><input class="inp" id="eAlbum" value="${esc(d.album||'')}" placeholder="Örn. İzmir Moto Fest 2026" list="albList"><datalist id="albList">${[...new Set(S.photos.map(p=>p.album).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join('')}</datalist></div>
+        <div class="field"><label for="eCap">Açıklama (isteğe bağlı)</label><input class="inp" id="eCap" value="${esc(d.caption||'')}"></div>`;
+    } else {
+      h+=`<div class="field"><label for="eTitle">${t==='festivals'?'Etkinlik adı':'Başlık'}</label><input class="inp" id="eTitle" value="${esc(d.title||'')}"></div>`;
+    }
+    if(t==='news') h+=`<div class="field"><label for="eCat">Kategori</label><input class="inp" id="eCat" value="${esc(d.category||'')}" placeholder="Örn. Gündem, Etkinlik, Güvenli Sürüş" list="catList"><datalist id="catList">${[...new Set(S.news.map(n=>n.category).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+      <div class="field"><label for="eBody">Haber metni</label><textarea class="inp" id="eBody" placeholder="Paragrafları boş satırla ayır">${esc(d.body||'')}</textarea></div>`;
+    if(t==='festivals') h+=`<div class="row"><div class="field" style="flex:1"><label for="eStart">Başlangıç</label><input class="inp" type="date" id="eStart" value="${esc(d.start||'')}"></div><div class="field" style="flex:1"><label for="eEnd">Bitiş</label><input class="inp" type="date" id="eEnd" value="${esc(d.end||'')}"></div></div>
+      <div class="field"><label for="eOrg">Düzenleyen</label><input class="inp" id="eOrg" value="${esc(d.organizer||'')}"></div>
+      <div class="field"><label for="eCity">Şehir</label><input class="inp" id="eCity" value="${esc(d.city||'')}"></div>
+      <label class="field" style="flex-direction:row;align-items:center;gap:12px;min-height:44px"><input type="checkbox" id="eCancel" ${d.cancelled?'checked':''} style="width:22px;height:22px;accent-color:var(--red)"><span style="font-weight:600">Bu festival iptal edildi</span></label>
+      <div class="field"><label for="ePlace">Yer / konum</label><input class="inp" id="ePlace" value="${esc(d.place||'')}" placeholder="Örn. Kordon, Kültürpark"></div>
+      <div class="field"><label for="eTags">Etiketler (virgülle)</label><input class="inp" id="eTags" value="${esc((d.tags||[]).join(', '))}" placeholder="Konser, Kamp, Sürüş turu"></div>
+      <div class="field"><label for="eDesc">Açıklama</label><textarea class="inp" id="eDesc">${esc(d.desc||'')}</textarea></div>`;
+    if(t==='videos') h+=`<div class="field"><label for="eUrl">Video linki</label><input class="inp" id="eUrl" type="url" value="${esc(d.url||'')}" placeholder="https://youtube.com/watch?v=…"></div>
+      <p class="help">YouTube, Facebook, Twitch, Kick, Vimeo linki ya da doğrudan .mp4 / .m3u8 adresi olabilir.</p>
+      <div class="field"><label for="eDesc">Açıklama</label><textarea class="inp" id="eDesc" style="min-height:100px">${esc(d.desc||'')}</textarea></div>`;
+    h+=`<button class="btn red block" data-a="save" style="height:56px;margin-top:6px">${this.editing?'Kaydet':'Yayınla'}</button>`;
+    return h;
+  },
+  collect(){
+    const d=this.draft, v=id=>{const el=$('#'+id);return el? el.value.trim():undefined;};
+    const map={eTitle:'title',eCat:'category',eBody:'body',eStart:'start',eEnd:'end',eCity:'city',ePlace:'place',eDesc:'desc',eUrl:'url',eAlbum:'album',eCap:'caption',eOrg:'organizer'};
+    Object.entries(map).forEach(([id,k])=>{const x=v(id); if(x!==undefined) d[k]=x;});
+    const tg=v('eTags'); if(tg!==undefined) d.tags=tg.split(',').map(s=>s.trim()).filter(Boolean);
+    const cb=$('#eCancel'); if(cb) d.cancelled=cb.checked;
+  },
+  async save(){
+    this.collect(); const d=this.draft, t=d._type;
+    const btn=$('[data-a="save"]');
+    try{
+      if(t==='photos'){
+        if(!(d.files||[]).length) return toast('Fotoğraf seçmedin');
+        btn.disabled=true;
+        let i=0; for(const f of d.files){ i++; btn.textContent=`Yükleniyor ${i}/${d.files.length}…`;
+          const id=await DB.add('photos',{album:d.album||'',caption:d.caption||'',thumb:f.thumb,createdAt:Date.now()+i});
+          await DB.set('photoFull',id,{image:f.full});
+        }
+      } else {
+        if(!d.title) return toast('Başlık boş olamaz');
+        if(t==='festivals' && !d.start) return toast('Başlangıç tarihini seç');
+        if(t==='festivals' && d.end && d.end<d.start) return toast('Bitiş tarihi başlangıçtan önce olamaz');
+        if(t==='videos' && !d.url) return toast('Video linkini yapıştır');
+        const data={...d}; delete data._type; delete data.files; delete data.id;
+        if(t==='festivals' && !data.end) data.end=data.start;
+        data.updatedAt=Date.now();
+        btn.disabled=true; btn.textContent='Kaydediliyor…';
+        if(this.editing) await DB.update(t,this.editing,data); else await DB.add(t,{...data,createdAt:Date.now()});
+      }
+      vib(25); toast(this.editing?'Güncellendi':'Yayınlandı'); this.list=t; this.view='list'; this.render();
+    }catch(e){ console.warn(e); toast('Kaydedilemedi: '+(e.code||e.message||'hata')); if(btn){btn.disabled=false;btn.textContent='Tekrar dene';} }
+  },
+  async goLive(){
+    const mode=this.draft.mode||S.live.mode||'audio';
+    const title=$('#lTitle').value.trim(), host=$('#lHost').value.trim(), url=$('#lUrl')?$('#lUrl').value.trim():'';
+    if(mode==='video' && !videoSource(url)) return toast('Desteklenen bir canlı yayın linki yapıştır (YouTube, Facebook, Twitch, Kick, Vimeo, .m3u8)');
+    try{ this.draft={}; await DB.setDoc('config/live',{isLive:true,mode,title:title||'Canlı yayın',host,videoUrl:url,startedAt:Date.now()}); this.render(); vib(40); toast('Yayındasın!'); }
+    catch(e){ toast('Başlatılamadı: '+(e.code||'hata')); }
+  },
+  async stopLive(){
+    if(!confirm('Yayını bitirmek istiyor musun?')) return;
+    try{ await DB.setDoc('config/live',{isLive:false,endedAt:Date.now()}); toast('Yayın bitti'); }catch(e){ toast('Hata: '+(e.code||'')); }
+  }
+};
+$('#admin').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]'); if(!b) return; const a=b.dataset.a, A=Admin;
+  if(a==='close') return A.close();
+  if(a==='home'){ A.view='home'; return A.render(); }
+  if(a==='logout'){ if(confirm('Çıkış yapılsın mı?')){ await Auth.logout(); if(A.unsubMsg){A.unsubMsg();A.unsubMsg=null;} A.close(); } return; }
+  if(a==='live'){ A.view='live'; A.draft={}; return A.render(); }
+  if(a==='lmode'){ A.draft.title=$('#lTitle').value; A.draft.host=$('#lHost').value; A.draft.mode=b.dataset.m; return A.render(); }
+  if(a==='golive') return A.goLive();
+  if(a==='stoplive') return A.stopLive();
+  if(a==='radio'){ A.view='radio'; return A.render(); }
+  if(a==='testradio'){ S.radio={...S.radio,streamUrl:$('#rUrl').value.trim()}; return Player.toggle(); }
+  if(a==='saveradio'){ try{ await DB.setDoc('config/radio',{name:$('#rName').value.trim()||RADIO_NAME,streamUrl:$('#rUrl').value.trim()}); toast('Kaydedildi'); A.view='home'; A.render(); }catch(err){ toast('Kaydedilemedi'); } return; }
+  if(a==='new'){ A.editing=null; A.draft={_type:b.dataset.t}; A.view='edit'; return A.render(); }
+  if(a==='edit'){ const x=(S[b.dataset.t]||[]).find(i=>i.id===b.dataset.id); if(!x) return; A.editing=x.id; A.draft={...x,_type:b.dataset.t}; A.view='edit'; return A.render(); }
+  if(a==='del'){ if(!confirm('Silinsin mi? Bu işlem geri alınamaz.')) return; try{ await DB.remove(b.dataset.t,b.dataset.id); if(b.dataset.t==='photos') await DB.remove('photoFull',b.dataset.id); toast('Silindi'); }catch(err){ toast('Silinemedi'); } return; }
+  if(a==='list'){ A.list=b.dataset.l; A.view='list'; return A.render(); }
+  if(a==='preview'){ A.close(); return go('fest'); }
+  if(a==='saveyear'){ const y=parseInt($('#calYear').value,10); if(!(y>=2000&&y<=2100)) return toast('Geçerli bir yıl yaz'); try{ await DB.setDoc('config/calendar',{year:y,updatedAt:Date.now()}); toast('Yıl kaydedildi: '+y); }catch(err){ toast('Kaydedilemedi'); } return; }
+  if(a==='cancel'){ const f=S.festivals.find(z=>z.id===b.dataset.id); if(!f) return; if(!f.cancelled && !confirm('"'+f.title+'" iptal olarak işaretlensin mi?')) return;
+    try{ await DB.update('festivals',f.id,{cancelled:!f.cancelled,updatedAt:Date.now()}); vib(20); toast(f.cancelled?'İptal geri alındı':'İPTAL olarak işaretlendi'); }catch(err){ toast('Kaydedilemedi'); } return; }
+  if(a==='qadd'){
+    const v=id=>$('#'+id).value.trim(), st=v('qStart'), en=v('qEnd')||st, ti=v('qTitle');
+    if(!st) return toast('Başlangıç tarihini seç'); if(!ti) return toast('Etkinlik adını yaz'); if(en<st) return toast('Bitiş tarihi başlangıçtan önce olamaz');
+    b.disabled=true;
+    try{ await DB.add('festivals',{title:ti,start:st,end:en,organizer:v('qOrg'),city:v('qCity'),place:'',tags:[],desc:'',cancelled:false,createdAt:Date.now(),updatedAt:Date.now()}); vib(20); toast('Tabloya eklendi'); A.render(); }
+    catch(err){ toast('Eklenemedi: '+(err.code||'hata')); b.disabled=false; } return; }
+  if(a==='save') return A.save();
+});
+$('#admin').addEventListener('change',async e=>{
+  const A=Admin;
+  if(e.target.id==='eImg' && e.target.files[0]){
+    A.collect(); toast('Görsel hazırlanıyor…');
+    try{ A.draft.image = await compressImage(e.target.files[0], A.draft._type==='festivals'?1400:1280); A.render(); }catch(err){ toast('Görsel okunamadı'); }
+  }
+  if(e.target.id==='ePhotos' && e.target.files.length){
+    A.collect(); const files=[...e.target.files].slice(0,30); A.draft.files=A.draft.files||[];
+    toast(files.length+' fotoğraf hazırlanıyor…');
+    for(const f of files){ try{ A.draft.files.push({thumb:await compressImage(f,420,60000), full:await compressImage(f,1600,700000)}); }catch(err){} }
+    A.render();
+  }
+});
+
+/* =====================================================================
+   18) BAŞLAT
+   ===================================================================== */
+function subscribe(){
+  ['news','festivals','videos','photos'].forEach(c=>DB.watch(c,(a)=>{ if(!a) return; S[c]=a; S.loaded[c]=true; renderAll(); if($('#admin').classList.contains('show') && (Admin.view==='home'||Admin.view==='list')) Admin.render(); }));
+  DB.watchDoc('config/live', d=>{ const was=!!S.live.isLive; S.live=d||{}; renderAll(); if($('#admin').classList.contains('show')&&Admin.view!=='edit') Admin.render();
+    if(!was && S.live.isLive && S.loaded.live) toast('Canlı yayın başladı!'); S.loaded.live=true; });
+  DB.watchDoc('config/radio', d=>{ S.radio=d||{}; renderAll(); });
+  DB.watchDoc('config/calendar', d=>{ S.calYear=(d&&d.year)||new Date().getFullYear(); S.calUpdatedAt=(d&&d.updatedAt)||0; renderAll(); if($('#admin').classList.contains('show')&&Admin.view==='list') Admin.render(); });
+}
+function loadScript(src){ return new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=j;document.head.appendChild(s);}); }
+async function boot(){
+  Theme.apply(); renderTabbar(); renderAll();
+  { const h=(location.hash||'').slice(1); if(['fest','live','news','gallery'].includes(h)) go(h); }
+  if(!DEMO){
+    try{
+      const b=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
+      await loadScript(b+'firebase-app-compat.js');
+      await Promise.all([loadScript(b+'firebase-auth-compat.js'), loadScript(b+'firebase-firestore-compat.js')]);
+      firebase.initializeApp(FIREBASE_CONFIG);
+    }catch(e){ toast('İnternet bağlantısı yok. Bağlanınca uygulamayı yeniden aç.'); return; }
+  }
+  DB.init(); Auth.init(()=>{}); subscribe();
+  try{ AND && AND.requestRadioState(); }catch(e){}
+}
+boot();
+</script>
+</body>
+</html>
