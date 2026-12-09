@@ -241,6 +241,21 @@ html[data-theme="dark"] .inp[type=date]{color-scheme:dark}
 .item .tx b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .timer{font-variant-numeric:tabular-nums}
 
+/* ---------- Festival afiş slaytı ---------- */
+.slider-wrap{position:relative;margin:0 -16px}
+.slider{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.slider::-webkit-scrollbar{display:none}
+.slide{flex:0 0 78%;max-width:340px;scroll-snap-align:center;border:0;padding:0;border-radius:22px;overflow:hidden;position:relative;aspect-ratio:3/4;background:#1b1c20 center/cover no-repeat;box-shadow:var(--shadow);text-align:left;color:#fff}
+.slide .cap{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 14px;background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,0))}
+.slide .cap .d{font-size:12px;font-weight:700;letter-spacing:1px;opacity:.9}
+.slide .cap .t{font-size:17px;font-weight:700;line-height:1.25;margin-top:2px}
+.slide .iptal{position:absolute;top:14px;right:14px;font-size:13px;padding:4px 10px}
+.slide.cx{filter:grayscale(.35)}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.dots i{width:7px;height:7px;border-radius:4px;background:var(--border);transition:.25s}
+.dots i.on{width:20px;background:var(--red)}
+@media (min-width:900px){ .slider-wrap{margin:0} .slider{padding:2px 0 4px} .slide{flex:0 0 260px} }
+
 /* ---------- Bilgisayar: tam sayfa, solda menü ---------- */
 @media (min-width:900px){
   #app{display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:76px minmax(0,1fr) auto;grid-template-areas:"top top" "nav main" "nav mini";height:100vh}
@@ -754,10 +769,42 @@ function newsRow(n){
 function videoCard(v, mini){
   return `<button class="vcard ${mini?'vmini':''}" data-video="${v.id}"><div class="vthumb" style="${cssUrl(videoThumb(v))}"><span class="pb">${ic('play',24)}</span></div><div class="t">${esc(v.title)}</div>${mini?'':`<div class="small" style="margin-top:2px">${ago(v.createdAt)}</div>`}</button>`;
 }
+/* Afişli yaklaşan festivaller → slayt */
+function posterSlides(){ return upcoming().filter(f=>f.image); }
+function sliderHtml(id){
+  const list=posterSlides(); if(!list.length) return '';
+  return `<div class="slider-wrap"><div class="slider" id="${id}" data-slider>${list.map(f=>`<button class="slide ${f.cancelled?'cx':''}" data-fest="${f.id}" style="${cssUrl(f.image)}" aria-label="${esc(f.title)}">
+      ${f.cancelled?'<span class="iptal">İPTAL</span>':''}
+      <span class="cap"><span class="d" style="display:block">${esc(calDate(f))}${f.city?' · '+esc(f.city):''}</span><span class="t" style="display:block">${esc(f.title)}</span></span></button>`).join('')}</div>
+    ${list.length>1?`<div class="dots" data-dots="${id}">${list.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div>`:''}</div>`;
+}
+const Slider={ idx:{}, touched:0 };
+function mountSliders(root){
+  (root||document).querySelectorAll('[data-slider]').forEach(el=>{
+    const id=el.id, n=el.children.length; if(!n) return;
+    const go=(i,smooth)=>{ const c=el.children[i]; if(!c) return; el.scrollTo({left:c.offsetLeft-(el.clientWidth-c.clientWidth)/2,behavior:smooth?'smooth':'auto'}); };
+    const i0=Math.min(Slider.idx[id]||0,n-1); requestAnimationFrame(()=>go(i0,false));
+    const dots=document.querySelector(`[data-dots="${id}"]`);
+    let t; el.addEventListener('scroll',()=>{ clearTimeout(t); t=setTimeout(()=>{
+      let best=0,bd=1e9; [...el.children].forEach((c,i)=>{ const d=Math.abs(c.offsetLeft+c.clientWidth/2-(el.scrollLeft+el.clientWidth/2)); if(d<bd){bd=d;best=i;} });
+      Slider.idx[id]=best; if(dots) [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===best));
+    },80); },{passive:true});
+    ['touchstart','pointerdown','wheel'].forEach(ev=>el.addEventListener(ev,()=>{Slider.touched=Date.now();},{passive:true}));
+    el._go=go;
+  });
+}
+setInterval(()=>{
+  if(Date.now()-Slider.touched<7000) return;
+  const el=document.querySelector('.page.active [data-slider]'); if(!el||!el._go||el.children.length<2) return;
+  const r=el.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
+  const i=((Slider.idx[el.id]||0)+1)%el.children.length; Slider.idx[el.id]=i; el._go(i,true);
+},4500);
+
 function renderHome(){
   const up=upcoming().slice(0,6), nw=S.news.slice(0,3), vd=S.videos.slice(0,6), ph=S.photos.slice(0,6);
   $('#p-home').innerHTML = `
     ${heroHtml()}
+    ${posterSlides().length? `<div class="sec"><div class="sec-head"><h2>Festival Afişleri</h2><button class="link-btn" data-go="fest">Takvim</button></div>${sliderHtml('homeSlider')}</div>`:''}
     <div class="sec"><div class="sec-head"><h2>Yaklaşan Festivaller</h2><button class="link-btn" data-go="fest">Takvim</button></div>
       ${up.length? `<div class="hscroll">${up.map(festMini).join('')}</div>` : `<div class="empty">${S.loaded.festivals?'Yakında yeni festivaller eklenecek.':'Yükleniyor…'}</div>`}</div>
     <div class="sec"><div class="sec-head"><h2>Son Haberler</h2><button class="link-btn" data-go="news">Tümü</button></div>
@@ -766,6 +813,7 @@ function renderHome(){
       ${vd.length? `<div class="hscroll">${vd.map(v=>videoCard(v,true)).join('')}</div>` : `<div class="empty">Henüz video yok.</div>`}</div>
     ${ph.length? `<div class="sec"><div class="sec-head"><h2>Fotoğraflar</h2><button class="link-btn" data-go="gallery" data-gal="photo">Tümü</button></div>
       <div class="pgrid">${ph.map(p=>`<button data-photo="${p.id}" style="${cssUrl(p.thumb)}" aria-label="${esc(p.caption||'Fotoğraf')}"></button>`).join('')}</div></div>`:''}`;
+  mountSliders($('#p-home'));
 }
 
 /* =====================================================================
@@ -788,6 +836,7 @@ function renderFest(){
   const list=upcoming(), y=esc(S.calYear);
   $('#p-fest').innerHTML = `
     <h1 class="page-title">Festival Takvimi</h1><p class="page-sub">Türkiye motosiklet etkinlik, yarış ve festivalleri. Biten festivaller tablodan kendiliğinden çıkar.</p>
+    ${posterSlides().length? `<div style="margin-bottom:22px">${sliderHtml('festSlider')}</div>`:''}
     <div class="cal" id="calCard">
       <div class="cal-head">
         <span class="cal-sub">Türkiye Motosiklet Etkinlik, Yarış ve Festivalleri</span>
@@ -810,6 +859,7 @@ function renderFest(){
       <button class="btn" data-act="calshare" aria-label="Takvimi paylaş" style="padding:0">${ic('share',20)}</button>
     </div>
     <p class="small" style="margin-top:10px;text-align:center">Bir satıra dokununca festivalin detayları açılır.</p>`;
+  mountSliders($('#p-fest'));
 }
 
 /* ---- Takvim görselini çiz (JPEG / PDF için) ---- */
@@ -1322,7 +1372,7 @@ const Admin = {
     const d=this.draft, t=d._type;
     const img = t==='news'||t==='festivals';
     let h='';
-    if(img) h+=`<label class="upload ${d.image?'has':''}" style="${cssUrl(d.image)}">${ic('upload',26)}<span>${d.image?'Görseli değiştir':(t==='news'?'Kapak fotoğrafı ekle':'Afiş ekle')}</span><input type="file" accept="image/*" class="sr" id="eImg"></label><div style="height:14px"></div>`;
+    if(img) h+=`<label class="upload ${d.image?'has':''}" style="${cssUrl(d.image)}">${ic('upload',26)}<span>${d.image?'Görseli değiştir':(t==='news'?'Kapak fotoğrafı ekle':'Afiş ekle (slaytta görünür)')}</span><input type="file" accept="image/*" class="sr" id="eImg"></label><div style="height:14px"></div>`;
     if(t==='photos'){
       h+=`<label class="upload">${ic('upload',26)}<span>Fotoğrafları seç (birden fazla)</span><input type="file" accept="image/*" multiple class="sr" id="ePhotos"></label><div style="height:12px"></div>
         <div class="thumbs" id="ePrev">${(d.files||[]).map(f=>`<div style="${cssUrl(f.thumb)}"></div>`).join('')}</div>

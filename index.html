@@ -109,6 +109,14 @@ section:not(.alt) .fest{background:var(--surface)}
 .fest .m{font-size:13px;color:var(--muted);margin-top:4px}
 .fest.cx .m{color:#7A0010}
 .iptal{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:6px;background:#E30613;color:#fff;font-size:11px;font-weight:800;letter-spacing:1.2px;transform:rotate(-4deg)}
+.posters{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin-bottom:22px;scrollbar-width:none}
+.posters::-webkit-scrollbar{display:none}
+.poster{flex:0 0 260px;aspect-ratio:3/4;scroll-snap-align:start;border-radius:22px;overflow:hidden;position:relative;background:#1b1c20 center/cover no-repeat;text-decoration:none;color:#fff;box-shadow:var(--shadow)}
+.poster .cap{position:absolute;left:0;right:0;bottom:0;padding:48px 16px 14px;background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,0))}
+.poster .cap b{display:block;font-size:17px;line-height:1.25}
+.poster .cap span{font-size:12px;font-weight:700;letter-spacing:1px;opacity:.9}
+.poster .iptal{position:absolute;top:14px;right:14px;margin:0}
+@media (max-width:600px){ .poster{flex-basis:78%} }
 .empty{padding:28px;border:1.5px dashed var(--border);border-radius:20px;color:var(--muted);text-align:center}
 
 .news{display:block;text-decoration:none;border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--border)}
@@ -212,6 +220,7 @@ footer a{color:#fff;text-decoration:none}
         <div><div class="eyebrow">Festival takvimi</div><h2>Yaklaşan festivaller</h2><p>Biten festivaller listeden kendiliğinden çıkar. Takvimin tamamını uygulamada görüp indirebilirsin.</p></div>
         <a class="btn red" href="app/#fest">Tüm takvim</a>
       </div>
+      <div class="posters" id="posters" hidden></div>
       <div class="grid3" id="festList"><div class="empty">Yükleniyor…</div></div>
     </div>
   </section>
@@ -332,7 +341,11 @@ audio.addEventListener('error',()=>{ if(audio.getAttribute('src')){ playing=fals
 /* ---- Festivaller & haberler ---- */
 function renderFests(list){
   const t=today();
-  const up=list.filter(f=>(f.end||f.start)>=t).sort((a,b)=>a.start<b.start?-1:1).slice(0,6);
+  const all=list.filter(f=>(f.end||f.start)>=t).sort((a,b)=>a.start<b.start?-1:1), up=all.slice(0,6);
+  const ps=all.filter(f=>f.image), pe=$('#posters');
+  pe.hidden=!ps.length;
+  pe.innerHTML=ps.map(f=>`<a class="poster" href="app/#fest" style="background-image:url('${String(f.image).replace(/'/g,'%27')}')">${f.cancelled?'<span class="iptal">İPTAL</span>':''}
+      <span class="cap"><span>${esc(range(f.start,f.end))}${f.city?' · '+esc(f.city):''}</span><b>${esc(f.title)}</b></span></a>`).join('');
   $('#festList').innerHTML = up.length? up.map(f=>{ const d=pd(f.start); return `<a class="fest ${f.cancelled?'cx':''}" href="app/#fest">
       <div class="datebox"><b>${d?d.getDate():'?'}</b><span>${d?AY_KISA[d.getMonth()]:''}</span></div>
       <div><div class="t">${esc(f.title)}</div><div class="m">${esc(range(f.start,f.end))}${f.city?' · '+esc(f.city):''}</div>${f.organizer?`<div class="m">${esc(f.organizer)}</div>`:''}${f.cancelled?'<span class="iptal">İPTAL</span>':''}</div></a>`; }).join('')
@@ -354,6 +367,15 @@ try{
 }catch(e){ renderFests([]); renderNews([]); }
 renderRadio();
 
+/* Afiş slaytı: kendiliğinden kayar, dokunulunca bir süre durur */
+(function(){ const el=$('#posters'); let touched=0;
+  ['pointerdown','touchstart','wheel'].forEach(e=>el.addEventListener(e,()=>{touched=Date.now();},{passive:true}));
+  setInterval(()=>{ if(el.hidden||Date.now()-touched<7000||el.children.length<2) return;
+    const r=el.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
+    const step=el.children[0].offsetWidth+16;
+    if(el.scrollLeft+el.clientWidth>=el.scrollWidth-8) el.scrollTo({left:0,behavior:'smooth'}); else el.scrollBy({left:step,behavior:'smooth'});
+  },4000);
+})();
 /* APK: depodaki en yeni "MotosikletRadyoTV-vX.Y.Z.apk" dosyasını kendiliğinden bul */
 (function(){
   const b=$('#apkBtn');
