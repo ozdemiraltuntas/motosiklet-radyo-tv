@@ -251,6 +251,14 @@ html[data-theme="dark"] .inp[type=date]{color-scheme:dark}
 .slide .cap .t{font-size:17px;font-weight:700;line-height:1.25;margin-top:2px}
 .slide .iptal{position:absolute;top:14px;right:14px;font-size:13px;padding:4px 10px}
 .slide.cx{filter:grayscale(.35)}
+.slide.nimg{background:linear-gradient(150deg,#E30613 0%,#8A0A12 55%,#111 100%)}
+.slide .big{position:absolute;left:18px;top:18px;line-height:1}
+.slide .big b{display:block;font-size:64px;font-weight:800}
+.slide .big span{font-size:15px;font-weight:700;letter-spacing:2px}
+.slide.news{aspect-ratio:16/11;flex-basis:86%;max-width:440px}
+.slide.news.nimg{background:linear-gradient(150deg,#2A2D33 0%,#111 100%)}
+.slide .chip2{position:absolute;top:12px;left:12px;padding:4px 9px;border-radius:7px;background:var(--red);color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+@media (min-width:900px){ .slide.news{flex:0 0 380px} }
 .dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
 .dots i{width:7px;height:7px;border-radius:4px;background:var(--border);transition:.25s}
 .dots i.on{width:20px;background:var(--red)}
@@ -771,12 +779,24 @@ function videoCard(v, mini){
 }
 /* Afişli yaklaşan festivaller → slayt */
 function posterSlides(){ return upcoming().filter(f=>f.image); }
-function sliderHtml(id){
-  const list=posterSlides(); if(!list.length) return '';
-  return `<div class="slider-wrap"><div class="slider" id="${id}" data-slider>${list.map(f=>`<button class="slide ${f.cancelled?'cx':''}" data-fest="${f.id}" style="${cssUrl(f.image)}" aria-label="${esc(f.title)}">
+function dotsHtml(id,n){ return n>1?`<div class="dots" data-dots="${id}">${Array.from({length:n},(_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div>`:''; }
+function festSlide(f){
+  const d=parseDate(f.start);
+  return `<button class="slide ${f.cancelled?'cx':''} ${f.image?'':'nimg'}" data-fest="${f.id}" style="${cssUrl(f.image)}" aria-label="${esc(f.title)}">
+      ${f.image?'':`<span class="big"><b>${d?d.getDate():''}</b><span>${d?AYLAR[d.getMonth()].toUpperCase():''}</span></span>`}
       ${f.cancelled?'<span class="iptal">İPTAL</span>':''}
-      <span class="cap"><span class="d" style="display:block">${esc(calDate(f))}${f.city?' · '+esc(f.city):''}</span><span class="t" style="display:block">${esc(f.title)}</span></span></button>`).join('')}</div>
-    ${list.length>1?`<div class="dots" data-dots="${id}">${list.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div>`:''}</div>`;
+      <span class="cap"><span class="d" style="display:block">${esc(calDate(f))}${f.city?' · '+esc(f.city):''}</span><span class="t" style="display:block">${esc(f.title)}</span></span></button>`;
+}
+/* all=true: afişi olmayan festivaller de (kırmızı kartla) slayta girer */
+function sliderHtml(id, all){
+  const list= all? upcoming().slice(0,12) : posterSlides(); if(!list.length) return '';
+  return `<div class="slider-wrap"><div class="slider" id="${id}" data-slider>${list.map(festSlide).join('')}</div>${dotsHtml(id,list.length)}</div>`;
+}
+function newsSliderHtml(id){
+  const list=S.news.slice(0,8); if(!list.length) return '';
+  return `<div class="slider-wrap"><div class="slider" id="${id}" data-slider>${list.map(n=>`<button class="slide news ${n.image?'':'nimg'}" data-news="${n.id}" style="${cssUrl(n.image)}" aria-label="${esc(n.title)}">
+      <span class="chip2">${esc(n.category||'Haber')}</span>
+      <span class="cap"><span class="t" style="display:block">${esc(n.title)}</span><span class="d" style="display:block;margin-top:4px;font-weight:500;letter-spacing:0">${ago(n.createdAt)}</span></span></button>`).join('')}</div>${dotsHtml(id,list.length)}</div>`;
 }
 const Slider={ idx:{}, touched:0 };
 function mountSliders(root){
@@ -795,20 +815,21 @@ function mountSliders(root){
 }
 setInterval(()=>{
   if(Date.now()-Slider.touched<7000) return;
-  const el=document.querySelector('.page.active [data-slider]'); if(!el||!el._go||el.children.length<2) return;
-  const r=el.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
-  const i=((Slider.idx[el.id]||0)+1)%el.children.length; Slider.idx[el.id]=i; el._go(i,true);
+  document.querySelectorAll('.page.active [data-slider]').forEach(el=>{
+    if(!el._go||el.children.length<2) return;
+    const r=el.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
+    const i=((Slider.idx[el.id]||0)+1)%el.children.length; Slider.idx[el.id]=i; el._go(i,true);
+  });
 },4500);
 
 function renderHome(){
   const up=upcoming().slice(0,6), nw=S.news.slice(0,3), vd=S.videos.slice(0,6), ph=S.photos.slice(0,6);
   $('#p-home').innerHTML = `
     ${heroHtml()}
-    ${posterSlides().length? `<div class="sec"><div class="sec-head"><h2>Festival Afişleri</h2><button class="link-btn" data-go="fest">Takvim</button></div>${sliderHtml('homeSlider')}</div>`:''}
-    <div class="sec"><div class="sec-head"><h2>Yaklaşan Festivaller</h2><button class="link-btn" data-go="fest">Takvim</button></div>
-      ${up.length? `<div class="hscroll">${up.map(festMini).join('')}</div>` : `<div class="empty">${S.loaded.festivals?'Yakında yeni festivaller eklenecek.':'Yükleniyor…'}</div>`}</div>
     <div class="sec"><div class="sec-head"><h2>Son Haberler</h2><button class="link-btn" data-go="news">Tümü</button></div>
-      ${nw.length? nw.map(newsRow).join('') : `<div class="empty">${S.loaded.news?'Henüz haber yok.':'Yükleniyor…'}</div>`}</div>
+      ${S.news.length? newsSliderHtml('newsSlider') : `<div class="empty">${S.loaded.news?'Henüz haber yok.':'Yükleniyor…'}</div>`}</div>
+    <div class="sec"><div class="sec-head"><h2>Yaklaşan Festivaller</h2><button class="link-btn" data-go="fest">Takvim</button></div>
+      ${up.length? sliderHtml('homeSlider',true) : `<div class="empty">${S.loaded.festivals?'Yakında yeni festivaller eklenecek.':'Yükleniyor…'}</div>`}</div>
     <div class="sec"><div class="sec-head"><h2>Videolar</h2><button class="link-btn" data-go="gallery" data-gal="video">Tümü</button></div>
       ${vd.length? `<div class="hscroll">${vd.map(v=>videoCard(v,true)).join('')}</div>` : `<div class="empty">Henüz video yok.</div>`}</div>
     ${ph.length? `<div class="sec"><div class="sec-head"><h2>Fotoğraflar</h2><button class="link-btn" data-go="gallery" data-gal="photo">Tümü</button></div>

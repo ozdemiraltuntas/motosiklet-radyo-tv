@@ -117,6 +117,12 @@ section:not(.alt) .fest{background:var(--surface)}
 .poster .cap span{font-size:12px;font-weight:700;letter-spacing:1px;opacity:.9}
 .poster .iptal{position:absolute;top:14px;right:14px;margin:0}
 @media (max-width:600px){ .poster{flex-basis:78%} }
+.poster.nimg{background:linear-gradient(150deg,#E30613 0%,#8A0A12 55%,#111 100%)}
+.poster .big{position:absolute;left:20px;top:20px;line-height:1}
+.poster .big b{display:block;font-size:72px;font-weight:800}
+.poster .big span{font-size:16px;font-weight:700;letter-spacing:2px}
+.posters .news{flex:0 0 360px;scroll-snap-align:start;box-shadow:var(--shadow)}
+@media (max-width:600px){ .posters .news{flex-basis:86%} }
 .empty{padding:28px;border:1.5px dashed var(--border);border-radius:20px;color:var(--muted);text-align:center}
 
 .news{display:block;text-decoration:none;border-radius:22px;overflow:hidden;background:var(--surface);border:1px solid var(--border)}
@@ -167,8 +173,8 @@ footer a{color:#fff;text-decoration:none}
     </a>
     <nav class="menu" aria-label="Ana menü">
       <a href="#radyo">Radyo</a>
-      <a href="#festivaller">Festivaller</a>
       <a href="#haberler">Haberler</a>
+      <a href="#festivaller">Festivaller</a>
       <a href="#indir">İndir</a>
       <a href="#iletisim">İletişim</a>
       <a class="btn red sm" href="app/">Uygulamayı aç</a>
@@ -214,24 +220,23 @@ footer a{color:#fff;text-decoration:none}
     </div>
   </section>
 
-  <section class="sec alt" id="festivaller">
-    <div class="wrap">
-      <div class="sec-head">
-        <div><div class="eyebrow">Festival takvimi</div><h2>Yaklaşan festivaller</h2><p>Biten festivaller listeden kendiliğinden çıkar. Takvimin tamamını uygulamada görüp indirebilirsin.</p></div>
-        <a class="btn red" href="app/#fest">Tüm takvim</a>
-      </div>
-      <div class="posters" id="posters" hidden></div>
-      <div class="grid3" id="festList"><div class="empty">Yükleniyor…</div></div>
-    </div>
-  </section>
-
-  <section class="sec" id="haberler">
+  <section class="sec alt" id="haberler">
     <div class="wrap">
       <div class="sec-head">
         <div><div class="eyebrow">Haberler</div><h2>Son haberler</h2></div>
         <a class="btn" href="app/#news">Tüm haberler</a>
       </div>
-      <div class="grid3" id="newsList"><div class="empty">Yükleniyor…</div></div>
+      <div class="posters" id="newsList" data-auto><div class="empty">Yükleniyor…</div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="festivaller">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">Festival takvimi</div><h2>Yaklaşan festivaller</h2><p>Biten festivaller listeden kendiliğinden çıkar. Takvimin tamamını uygulamada görüp indirebilirsin.</p></div>
+        <a class="btn red" href="app/#fest">Tüm takvim</a>
+      </div>
+      <div class="posters" id="posters" data-auto><div class="empty" style="flex:1">Yükleniyor…</div></div>
     </div>
   </section>
 
@@ -342,20 +347,17 @@ audio.addEventListener('error',()=>{ if(audio.getAttribute('src')){ playing=fals
 function renderFests(list){
   const t=today();
   const all=list.filter(f=>(f.end||f.start)>=t).sort((a,b)=>a.start<b.start?-1:1), up=all.slice(0,6);
-  const ps=all.filter(f=>f.image), pe=$('#posters');
-  pe.hidden=!ps.length;
-  pe.innerHTML=ps.map(f=>`<a class="poster" href="app/#fest" style="background-image:url('${String(f.image).replace(/'/g,'%27')}')">${f.cancelled?'<span class="iptal">İPTAL</span>':''}
-      <span class="cap"><span>${esc(range(f.start,f.end))}${f.city?' · '+esc(f.city):''}</span><b>${esc(f.title)}</b></span></a>`).join('');
-  $('#festList').innerHTML = up.length? up.map(f=>{ const d=pd(f.start); return `<a class="fest ${f.cancelled?'cx':''}" href="app/#fest">
-      <div class="datebox"><b>${d?d.getDate():'?'}</b><span>${d?AY_KISA[d.getMonth()]:''}</span></div>
-      <div><div class="t">${esc(f.title)}</div><div class="m">${esc(range(f.start,f.end))}${f.city?' · '+esc(f.city):''}</div>${f.organizer?`<div class="m">${esc(f.organizer)}</div>`:''}${f.cancelled?'<span class="iptal">İPTAL</span>':''}</div></a>`; }).join('')
-    : '<div class="empty" style="grid-column:1/-1">Yakında yeni festivaller eklenecek.</div>';
+  const ps=all.slice(0,12);
+  $('#posters').innerHTML = ps.length? ps.map(f=>{ const d=pd(f.start); return `<a class="poster ${f.image?'':'nimg'}" href="app/#fest" style="${f.image?`background-image:url('${String(f.image).replace(/'/g,'%27')}')`:''}">
+      ${f.image?'':`<span class="big"><b>${d?d.getDate():''}</b><span>${d?AY_KISA[d.getMonth()].toUpperCase():''}</span></span>`}${f.cancelled?'<span class="iptal">İPTAL</span>':''}
+      <span class="cap"><span>${esc(range(f.start,f.end))}${f.city?' · '+esc(f.city):''}</span><b>${esc(f.title)}</b></span></a>`; }).join('')
+    : '<div class="empty" style="flex:1">Yakında yeni festivaller eklenecek.</div>';
 }
 function renderNews(list){
-  const n=list.slice(0,3);
+  const n=list.slice(0,8);
   $('#newsList').innerHTML = n.length? n.map(x=>`<a class="news" href="app/#news"><div class="im" style="${x.image?`background-image:url('${String(x.image).replace(/'/g,'%27')}')`:''}"></div>
       <div class="b"><div class="c">${esc(x.category||'Haber')}</div><div class="t">${esc(x.title)}</div><div class="d">${ago(x.createdAt||Date.now())}</div></div></a>`).join('')
-    : '<div class="empty" style="grid-column:1/-1">Henüz haber yok.</div>';
+    : '<div class="empty" style="flex:1">Henüz haber yok.</div>';
 }
 try{
   firebase.initializeApp(FIREBASE_CONFIG);
@@ -363,19 +365,19 @@ try{
   db.doc('config/radio').onSnapshot(d=>{ radio=d.exists?d.data():{}; renderRadio(); });
   db.doc('config/live').onSnapshot(d=>{ live=d.exists?d.data():{}; renderRadio(); });
   db.collection('festivals').orderBy('createdAt','desc').limit(150).onSnapshot(s=>renderFests(s.docs.map(d=>d.data())), ()=>renderFests([]));
-  db.collection('news').orderBy('createdAt','desc').limit(3).onSnapshot(s=>renderNews(s.docs.map(d=>d.data())), ()=>renderNews([]));
+  db.collection('news').orderBy('createdAt','desc').limit(8).onSnapshot(s=>renderNews(s.docs.map(d=>d.data())), ()=>renderNews([]));
 }catch(e){ renderFests([]); renderNews([]); }
 renderRadio();
 
 /* Afiş slaytı: kendiliğinden kayar, dokunulunca bir süre durur */
-(function(){ const el=$('#posters'); let touched=0;
+document.querySelectorAll('[data-auto]').forEach(el=>{ let touched=0;
   ['pointerdown','touchstart','wheel'].forEach(e=>el.addEventListener(e,()=>{touched=Date.now();},{passive:true}));
-  setInterval(()=>{ if(el.hidden||Date.now()-touched<7000||el.children.length<2) return;
+  setInterval(()=>{ if(Date.now()-touched<7000||el.children.length<2) return;
     const r=el.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
     const step=el.children[0].offsetWidth+16;
     if(el.scrollLeft+el.clientWidth>=el.scrollWidth-8) el.scrollTo({left:0,behavior:'smooth'}); else el.scrollBy({left:step,behavior:'smooth'});
-  },4000);
-})();
+  },4500);
+});
 /* APK: depodaki en yeni "MotosikletRadyoTV-vX.Y.Z.apk" dosyasını kendiliğinden bul */
 (function(){
   const b=$('#apkBtn');
